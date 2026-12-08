@@ -83,11 +83,13 @@ class PipelineParams(ParamGroup):
         self.mip_filter_3d_variance = 0.2  # Mip-Splatting's 3D filter scale: σ3 = sqrt(this) / f̂
         self.mip_option_b = False  # Mip-SSS Option B (M4): quadrature + fast path in CUDA; off by default
         self.mip_exact_nu_grad = False  # M5 diagnostic: SSS-kernel ν gradient with SSS's omitted term
+        self.mip_window = 0  # Mip-SSS in-pixel transmittance windows (M7): 0 = off, else 1, 2 or 4 per pixel
         super().__init__(parser, "Pipeline Parameters")
 
 class OptimizationParams(ParamGroup):
     def __init__(self, parser):
         self.iterations = 30_000
+        self.adam_clip = 0.0  # Mip-SSS spike clipping: clip each element's gradient to c x its own past RMS; 0 = off (SSS)
 
         # default
         self.position_lr_init = 0.00016

@@ -12,6 +12,7 @@ The unchanged-when-off checks are M2's and M3's suites, run against a build of t
 
 Writes /content/m0/m4_checks.json; prints M4_CHECKS=OK or M4_CHECKS=FAIL.
 """
+import os
 import json
 import math
 import sys
@@ -29,7 +30,7 @@ import m3_checks  # noqa: E402
 from mip_sss.analysis import quat_to_rot  # noqa: E402
 from mip_sss.raster_ref import rasterize_option_b  # noqa: E402
 
-OUT = Path("/content/m0")
+OUT = Path(os.environ.get("M0_ROOT", "/content/m0"))
 TOL = 1e-4
 S = 0.1
 BG = [0.2, 0.3, 0.4]

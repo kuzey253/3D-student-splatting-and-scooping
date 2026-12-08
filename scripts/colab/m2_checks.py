@@ -8,6 +8,7 @@
 
 Writes /content/m0/m2_checks.json and prints M2_CHECKS=OK or M2_CHECKS=FAIL.
 """
+import os
 import json
 import subprocess
 import sys
@@ -22,7 +23,7 @@ from m2_scene import H, W, camera, render_cuda, scene  # noqa: E402
 
 from mip_sss.raster_ref import rasterize  # noqa: E402
 
-OUT = Path("/content/m0")
+OUT = Path(os.environ.get("M0_ROOT", "/content/m0"))
 TOL = 1e-4
 SEEDS = 6
 KERNEL_SIZES = (0.0, 0.1, 0.3)

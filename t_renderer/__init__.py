@@ -15,7 +15,7 @@ from diff_t_rasterization import TRasterizationSettings, TRasterizer
 from scene.nt_model import NTModel
 from utils.sh_utils import eval_sh
 
-def render(viewpoint_camera, pc : NTModel, pipe, bg_color : torch.Tensor, scaling_modifier = 1.0, override_color = None):
+def render(viewpoint_camera, pc : NTModel, pipe, bg_color : torch.Tensor, scaling_modifier = 1.0, override_color = None, velocities2D = None):
     """
     Render the scene. 
     
@@ -33,6 +33,22 @@ def render(viewpoint_camera, pc : NTModel, pipe, bg_color : torch.Tensor, scalin
     tanfovx = math.tan(viewpoint_camera.FoVx * 0.5)
     tanfovy = math.tan(viewpoint_camera.FoVy * 0.5)
 
+    # Mip-SSS in-pixel windows (M7). The field is passed only when on, so a build without it still works.
+    window_k = int(getattr(pipe, "mip_window", 0))
+    if window_k and (pipe.mip_kernel_size > 0 or pipe.mip_option_b):
+        raise ValueError("mip_window replaces the 2D filter: use it with mip_kernel_size 0 and without mip_option_b")
+    window = {"window_k": window_k} if window_k else {}
+    # Temporal window (motion blur; mip_window.h): one window over (x, y, tau), with velocities2D (N, 2)
+    # in pixels over the exposure. Passed only when on, like the window field.
+    twindow = bool(getattr(pipe, "mip_twindow", False))
+    if twindow:
+        if velocities2D is None:
+            raise ValueError("mip_twindow needs velocities2D")
+        if window_k > 1 or pipe.mip_kernel_size > 0 or pipe.mip_option_b:
+            raise ValueError("mip_twindow is one window: use it with mip_window 0 or 1, mip_kernel_size 0 and without mip_option_b")
+        window["mip_twindow"] = True
+    extra = {"velocities2D": velocities2D} if twindow else {}
+
     raster_settings = TRasterizationSettings(
         image_height=int(viewpoint_camera.image_height),
         image_width=int(viewpoint_camera.image_width),
@@ -48,7 +64,8 @@ def render(viewpoint_camera, pc : NTModel, pipe, bg_color : torch.Tensor, scalin
         debug=pipe.debug,
         kernel_size=pipe.mip_kernel_size,
         option_b=pipe.mip_option_b,
-        exact_nu_grad=pipe.mip_exact_nu_grad
+        exact_nu_grad=pipe.mip_exact_nu_grad,
+        **window
     )
 
     rasterizer = TRasterizer(raster_settings=raster_settings)
@@ -107,7 +124,8 @@ def render(viewpoint_camera, pc : NTModel, pipe, bg_color : torch.Tensor, scalin
         nu_degree = nu_degree,
         cover = covers,
         negative_value = negative_value,
-        filter_3d = filter_3d)
+        filter_3d = filter_3d,
+        **extra)
 
     # Those Gaussians that were frustum culled or had a radius of 0 were not visible.
     # They will be excluded from value updates used in the splitting criteria.

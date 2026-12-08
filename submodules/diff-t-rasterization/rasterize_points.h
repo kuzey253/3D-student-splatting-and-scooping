@@ -41,9 +41,11 @@ RasterizeTCUDA(
 	const torch::Tensor& negative_value,
 	const float kernel_size,
 	const torch::Tensor& filter3d,
-	const bool option_b);
+	const bool option_b,
+	const int window_k,
+	const torch::Tensor& velocities);
 
-std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor>
+std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor>
  RasterizeTBackwardCUDA(
  	const torch::Tensor& background,
 	const torch::Tensor& means3D,
@@ -73,7 +75,9 @@ std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Te
 	const torch::Tensor& filter3d,
 	const bool option_b,
 	const torch::Tensor& optbBuffer,
-	const bool exact_nu_grad);
+	const bool exact_nu_grad,
+	const int window_k,
+	const torch::Tensor& velocities);
 		
 torch::Tensor markVisible(
 		torch::Tensor& means3D,

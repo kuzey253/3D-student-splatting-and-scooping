@@ -58,7 +58,9 @@ namespace CudaRasterizer
 			const float kernel_size = 0.0f,
 			const float* filter3d = nullptr,
 			const bool option_b = false,
-			std::function<char* (size_t)> optbBuffer = nullptr);
+			std::function<char* (size_t)> optbBuffer = nullptr,
+			const int window_k = 0,
+			const float* velocities = nullptr);  // temporal window (mip_window.h) when given; needs window_k = 1
 
 		static void backward(
 			const int P, int D, int M, int R,
@@ -99,7 +101,10 @@ namespace CudaRasterizer
 			const bool option_b = false,
 			const char* optb_buffer = nullptr,
 			float* dL_dB = nullptr,
-			const bool exact_nu_grad = false);
+			const bool exact_nu_grad = false,
+			const int window_k = 0,
+			const float* velocities = nullptr,
+			float* dL_dvel = nullptr);
 	};
 };
 

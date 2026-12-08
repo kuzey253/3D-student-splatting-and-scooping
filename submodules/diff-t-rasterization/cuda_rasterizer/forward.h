@@ -52,7 +52,9 @@ namespace FORWARD
 		const float* filter3d,
 		const bool option_b,
 		int* b_flag,
-		float* b_keep);
+		float* b_keep,
+		const int window_k = 0,
+		const float* velocities = nullptr);
 
 	// Mip-SSS Option B: quadrature nodes and radius for flagged components (M4)
 	void preprocessOptionB(int P,
@@ -91,7 +93,9 @@ namespace FORWARD
 		const float* nu_degree,
 		const float* negative_value,
 		const int* b_slot,
-		const float* optb);
+		const float* optb,
+		const int window_k = 0,
+		const float* velocities = nullptr);
 }
 
 

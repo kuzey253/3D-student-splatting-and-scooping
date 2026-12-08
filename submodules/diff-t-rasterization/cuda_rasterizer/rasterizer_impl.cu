@@ -230,7 +230,9 @@ int CudaRasterizer::Rasterizer::forward(
 	const float kernel_size,
 	const float* filter3d,
 	const bool option_b,
-	std::function<char* (size_t)> optbBuffer)
+	std::function<char* (size_t)> optbBuffer,
+	const int window_k,
+	const float* velocities)
 {
 	const float focal_y = height / (2.0f * tan_fovy);
 	const float focal_x = width / (2.0f * tan_fovx);
@@ -289,7 +291,9 @@ int CudaRasterizer::Rasterizer::forward(
 		filter3d,
 		option_b,
 		geomState.b_flag,
-		geomState.b_keep
+		geomState.b_keep,
+		window_k,
+		velocities
 	), debug)
 
 	// Mip-SSS Option B: slots for flagged components, then their nodes and widened radii
@@ -369,7 +373,9 @@ int CudaRasterizer::Rasterizer::forward(
 		nu_degree,
 		negative_value,
 		option_b ? geomState.b_slot : nullptr,
-		optb_ptr), debug)
+		optb_ptr,
+		window_k,
+		velocities), debug)
 
 	return num_rendered;
 }
@@ -415,7 +421,10 @@ void CudaRasterizer::Rasterizer::backward(
 	const bool option_b,
 	const char* optb_buffer,
 	float* dL_dB,
-	const bool exact_nu_grad)
+	const bool exact_nu_grad,
+	const int window_k,
+	const float* velocities,
+	float* dL_dvel)
 {
 	GeometryState geomState = GeometryState::fromChunk(geom_buffer, P);
 	BinningState binningState = BinningState::fromChunk(binning_buffer, R);
@@ -459,7 +468,10 @@ void CudaRasterizer::Rasterizer::backward(
 		option_b ? geomState.b_slot : nullptr,
 		reinterpret_cast<const float*>(optb_buffer),
 		dL_dB,
-		exact_nu_grad), debug)
+		exact_nu_grad,
+		window_k,
+		velocities,
+		dL_dvel), debug)
 
 	// Take care of the rest of preprocessing. Was the precomputed covariance
 	// given to us or a scales/rot pair? If precomputed, pass that. If not,
@@ -495,5 +507,6 @@ void CudaRasterizer::Rasterizer::backward(
 		nu_degree,
 		geomState.b_slot,
 		geomState.b_keep,
-		dL_dB), debug)
+		dL_dB,
+		window_k), debug)
 }

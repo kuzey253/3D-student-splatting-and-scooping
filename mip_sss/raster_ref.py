@@ -223,3 +223,217 @@ def rasterize_option_b(means3D, cov3D, colors, opacity, nu, sigma3, world_view, 
     order = torch.argsort(p_view[:, 2].detach())
     color, _ = composite(alpha[order], colors[order], bg)
     return color.T.reshape(3, H, W), torch.tensor(fast_flags)
+
+
+WIN_VAR0 = 1.0 / 12.0  # variance of a unit pixel box (mip_window.h)
+
+
+def _window_parts(K, dt, device):
+    """(offset x, offset y, variance x, variance y) of the K parts of the pixel box (mip_window.h win_init)."""
+    if K == 1:
+        parts = [(0.0, 0.0, WIN_VAR0, WIN_VAR0)]
+    elif K == 2:
+        parts = [(-0.25, 0.0, 1 / 48, WIN_VAR0), (0.25, 0.0, 1 / 48, WIN_VAR0)]
+    elif K == 4:
+        parts = [(sx * 0.25, sy * 0.25, 1 / 48, 1 / 48) for sy in (-1, 1) for sx in (-1, 1)]
+    else:
+        raise ValueError("K must be 1, 2 or 4")
+    return torch.tensor(parts, dtype=dt, device=device)
+
+
+def rasterize_window(means3D, cov3D, colors, opacity, nu, world_view, full_proj, tan_fovx, tan_fovy,
+                     H, W, bg, K=1, sss_nu_grad=True):
+    """Image (3, H, W) as the CUDA window mode (M7, mip_window.h) renders it, in the caller's dtype.
+
+    The transmittance left in a pixel is K Gaussian windows (mass T, centre c, covariance S). A
+    component gives window k the alpha o·sqrt(|Σ|/|Σ+S|)·(1 + dᵀ(Σ+S)⁻¹d/ν)^(−(ν+2)/2), d = μ − c,
+    and the window is re-fitted by moment matching to what is left. c and S carry no gradient.
+    Culling radius and tiles use Σ + the pixel box variance; Σ itself must have a positive determinant.
+    """
+    dt, dev = means3D.dtype, means3D.device
+    n = means3D.shape[0]
+    ph = torch.cat([means3D, torch.ones(n, 1, dtype=dt, device=dev)], 1)
+    p_view = ph @ world_view[:, :3]
+    p_hom = ph @ full_proj
+    p_proj = p_hom[:, :3] / (p_hom[:, 3:4] + 1e-7)
+    visible = p_view[:, 2] > 0.2
+
+    fx, fy = W / (2 * tan_fovx), H / (2 * tan_fovy)
+    R = world_view[:3, :3].T
+    cov = _ewa_cov2d(p_view, cov3D, R, fx, fy, tan_fovx, tan_fovy)
+    det = det2(cov)
+    cov_r = cov.detach() + WIN_VAR0 * torch.eye(2, dtype=dt, device=dev)
+    radius = sss_radius(cov_r, nu.detach())
+    xy = torch.stack([((p_proj[:, 0] + 1) * W - 1) * 0.5, ((p_proj[:, 1] + 1) * H - 1) * 0.5], 1)
+    gx, gy = (W + BLOCK - 1) // BLOCK, (H + BLOCK - 1) // BLOCK
+    xyd = xy.detach()
+    rmin_x = ((xyd[:, 0] - radius) / BLOCK).trunc().clamp(0, gx)
+    rmax_x = ((xyd[:, 0] + radius + BLOCK - 1) / BLOCK).trunc().clamp(0, gx)
+    rmin_y = ((xyd[:, 1] - radius) / BLOCK).trunc().clamp(0, gy)
+    rmax_y = ((xyd[:, 1] + radius + BLOCK - 1) / BLOCK).trunc().clamp(0, gy)
+    active = visible & (det > 0) & (det2(cov_r) != 0) & ((rmax_x - rmin_x) * (rmax_y - rmin_y) > 0) & (nu >= 1)
+
+    py, px = torch.meshgrid(torch.arange(H, dtype=dt, device=dev), torch.arange(W, dtype=dt, device=dev), indexing="ij")
+    px, py = px.reshape(-1), py.reshape(-1)
+    P = px.shape[0]
+    tx, ty = px // BLOCK, py // BLOCK
+
+    parts = _window_parts(K, dt, dev)
+    T = [torch.full((P,), 1.0 / K, dtype=dt, device=dev) for _ in range(K)]
+    cx = [px + parts[k, 0] for k in range(K)]
+    cy = [py + parts[k, 1] for k in range(K)]
+    s0 = [torch.full((P,), float(parts[k, 2]), dtype=dt, device=dev) for k in range(K)]
+    s1 = [torch.zeros(P, dtype=dt, device=dev) for _ in range(K)]
+    s2 = [torch.full((P,), float(parts[k, 3]), dtype=dt, device=dev) for k in range(K)]
+    done = [torch.zeros(P, dtype=torch.bool, device=dev) for _ in range(K)]
+    thr = 1e-4 / K
+    color = torch.zeros(P, colors.shape[1], dtype=dt, device=dev)
+
+    for i in torch.argsort(p_view[:, 2].detach(), stable=True).tolist():
+        if not bool(active[i]):
+            continue
+        in_rect = (tx >= rmin_x[i]) & (tx < rmax_x[i]) & (ty >= rmin_y[i]) & (ty < rmax_y[i])
+        a, b, c = cov[i, 0, 0], cov[i, 0, 1], cov[i, 1, 1]
+        nu_pow = nu[i].detach() if sss_nu_grad else nu[i]
+        for k in range(K):
+            A0, A1, A2 = a + s0[k], b + s1[k], c + s2[k]
+            detA = A0 * A2 - A1 * A1
+            dx, dy = xy[i, 0] - cx[k], xy[i, 1] - cy[k]
+            ex, ey = (A2 * dx - A1 * dy) / detA, (A0 * dy - A1 * dx) / detA
+            base = dx * ex + dy * ey
+            G = torch.exp(-(nu_pow + 2) / 2 * torch.log1p(base.clamp(min=0) / nu[i]))
+            alpha = (opacity[i] * torch.sqrt(det[i] / detA) * G).clamp(-0.99, 0.99)
+            use = in_rect & ~done[k] & (detA > 0) & (base >= 0) & ~((alpha > -1 / 255) & (alpha < 1 / 255))
+            mn = T[k] * (1 - alpha)
+            stop = use & (mn < thr)
+            go = use & ~stop
+            w = T[k] * alpha
+            color = color + torch.where(go[:, None], w[:, None] * colors[i][None, :], 0.0)
+            # moment matching, without gradient: q = S A⁻¹ d, P = S A⁻¹ Σ
+            with torch.no_grad():
+                qx, qy = s0[k] * ex + s1[k] * ey, s1[k] * ex + s2[k] * ey
+                k00, k01 = (s0[k] * A2 - s1[k] * A1) / detA, (s1[k] * A0 - s0[k] * A1) / detA
+                k10, k11 = (s1[k] * A2 - s2[k] * A1) / detA, (s2[k] * A0 - s1[k] * A1) / detA
+                p00, p01, p11 = k00 * a + k01 * b, k00 * b + k01 * c, k10 * b + k11 * c
+                mns = torch.where(go, mn, torch.ones_like(mn))
+                ncx, ncy = -w * qx / mns, -w * qy / mns
+                n00 = ((T[k] * s0[k] - w * (p00 + qx * qx)) / mns - ncx * ncx).clamp(min=1e-9)
+                n11 = ((T[k] * s2[k] - w * (p11 + qy * qy)) / mns - ncy * ncy).clamp(min=1e-9)
+                n01 = (T[k] * s1[k] - w * (p01 + qx * qy)) / mns - ncx * ncy
+                lim = 0.999 * torch.sqrt(n00 * n11)
+                n01 = torch.maximum(torch.minimum(n01, lim), -lim)
+                cx[k] = torch.where(go, cx[k] + ncx, cx[k])
+                cy[k] = torch.where(go, cy[k] + ncy, cy[k])
+                s0[k], s1[k], s2[k] = torch.where(go, n00, s0[k]), torch.where(go, n01, s1[k]), torch.where(go, n11, s2[k])
+            T[k] = torch.where(go, mn, T[k])
+            done[k] = done[k] | stop
+
+    color = color + sum(T)[:, None] * bg[None, :]
+    return color.T.reshape(3, H, W)
+
+
+def rasterize_twindow(means3D, cov3D, colors, opacity, nu, vel, world_view, full_proj, tan_fovx, tan_fovy,
+                      H, W, bg, sss_nu_grad=True):
+    """Image (3, H, W) as the CUDA temporal window (mip_window.h, twin_*) renders it, in the caller's dtype.
+
+    One window per pixel over (x, y, τ): mass T, centre c, 3×3 covariance S, starting as the pixel box
+    times the exposure (τ uniform on [−½, ½], S = I/12). Component i has screen velocity vel[i] (px over
+    the exposure): the window point (x, τ) sees it at A (x, τ), A = [I, −v]. Its alpha is the 2D window
+    formula with centre A c and covariance A S Aᵀ; the window is then re-fitted by moment matching in 3D.
+    c and S carry no gradient. Culling radius and tiles use Σ + (I + v vᵀ)/12.
+    """
+    dt, dev = means3D.dtype, means3D.device
+    n = means3D.shape[0]
+    ph = torch.cat([means3D, torch.ones(n, 1, dtype=dt, device=dev)], 1)
+    p_view = ph @ world_view[:, :3]
+    p_hom = ph @ full_proj
+    p_proj = p_hom[:, :3] / (p_hom[:, 3:4] + 1e-7)
+    visible = p_view[:, 2] > 0.2
+
+    fx, fy = W / (2 * tan_fovx), H / (2 * tan_fovy)
+    R = world_view[:3, :3].T
+    cov = _ewa_cov2d(p_view, cov3D, R, fx, fy, tan_fovx, tan_fovy)
+    det = det2(cov)
+    vd = vel.detach()
+    cov_r = cov.detach() + WIN_VAR0 * (torch.eye(2, dtype=dt, device=dev) + vd[:, :, None] * vd[:, None, :])
+    radius = sss_radius(cov_r, nu.detach())
+    xy = torch.stack([((p_proj[:, 0] + 1) * W - 1) * 0.5, ((p_proj[:, 1] + 1) * H - 1) * 0.5], 1)
+    gx, gy = (W + BLOCK - 1) // BLOCK, (H + BLOCK - 1) // BLOCK
+    xyd = xy.detach()
+    rmin_x = ((xyd[:, 0] - radius) / BLOCK).trunc().clamp(0, gx)
+    rmax_x = ((xyd[:, 0] + radius + BLOCK - 1) / BLOCK).trunc().clamp(0, gx)
+    rmin_y = ((xyd[:, 1] - radius) / BLOCK).trunc().clamp(0, gy)
+    rmax_y = ((xyd[:, 1] + radius + BLOCK - 1) / BLOCK).trunc().clamp(0, gy)
+    active = visible & (det > 0) & (det2(cov_r) != 0) & ((rmax_x - rmin_x) * (rmax_y - rmin_y) > 0) & (nu >= 1)
+
+    py, px = torch.meshgrid(torch.arange(H, dtype=dt, device=dev), torch.arange(W, dtype=dt, device=dev), indexing="ij")
+    px, py = px.reshape(-1), py.reshape(-1)
+    P = px.shape[0]
+    tx, ty = px // BLOCK, py // BLOCK
+
+    full = lambda v: torch.full((P,), v, dtype=dt, device=dev)
+    T = full(1.0)
+    cx, cy, ct = px.clone(), py.clone(), full(0.0)
+    sxx, syy, stt = full(WIN_VAR0), full(WIN_VAR0), full(WIN_VAR0)
+    sxy, sxt, syt = full(0.0), full(0.0), full(0.0)
+    done = torch.zeros(P, dtype=torch.bool, device=dev)
+    color = torch.zeros(P, colors.shape[1], dtype=dt, device=dev)
+
+    for i in torch.argsort(p_view[:, 2].detach(), stable=True).tolist():
+        if not bool(active[i]):
+            continue
+        in_rect = (tx >= rmin_x[i]) & (tx < rmax_x[i]) & (ty >= rmin_y[i]) & (ty < rmax_y[i])
+        a, b, c = cov[i, 0, 0], cov[i, 0, 1], cov[i, 1, 1]
+        vx, vy = vel[i, 0], vel[i, 1]
+        nu_pow = nu[i].detach() if sss_nu_grad else nu[i]
+        # B = S Aᵀ (rows x, y, τ); window seen through A: centre A c, covariance A S Aᵀ
+        bx0, bx1 = sxx - vx * sxt, sxy - vy * sxt
+        by0, by1 = sxy - vx * syt, syy - vy * syt
+        bt0, bt1 = sxt - vx * stt, syt - vy * stt
+        A0, A1, A2 = a + bx0 - vx * bt0, b + bx1 - vx * bt1, c + by1 - vy * bt1
+        detA = A0 * A2 - A1 * A1
+        dx, dy = xy[i, 0] - (cx - vx * ct), xy[i, 1] - (cy - vy * ct)
+        ex, ey = (A2 * dx - A1 * dy) / detA, (A0 * dy - A1 * dx) / detA
+        base = dx * ex + dy * ey
+        G = torch.exp(-(nu_pow + 2) / 2 * torch.log1p(base.clamp(min=0) / nu[i]))
+        alpha = opacity[i] * torch.sqrt(det[i] / detA) * G
+        alpha = alpha + (alpha.clamp(-0.99, 0.99) - alpha).detach()  # the CUDA backward passes the gradient through the clamp
+        use = in_rect & ~done & (detA > 0) & (base >= 0) & ~((alpha > -1 / 255) & (alpha < 1 / 255))
+        mn = T * (1 - alpha)
+        stop = use & (mn < 1e-4)
+        go = use & ~stop
+        w = T * alpha
+        color = color + torch.where(go[:, None], w[:, None] * colors[i][None, :], 0.0)
+        with torch.no_grad():  # moment matching (twin_update)
+            qx, qy, qt = bx0 * ex + bx1 * ey, by0 * ex + by1 * ey, bt0 * ex + bt1 * ey
+            gx0, gx1 = (bx0 * A2 - bx1 * A1) / detA, (bx1 * A0 - bx0 * A1) / detA
+            gy0, gy1 = (by0 * A2 - by1 * A1) / detA, (by1 * A0 - by0 * A1) / detA
+            gt0, gt1 = (bt0 * A2 - bt1 * A1) / detA, (bt1 * A0 - bt0 * A1) / detA
+            pxt = sxt - (gx0 * bt0 + gx1 * bt1)
+            pyt = syt - (gy0 * bt0 + gy1 * bt1)
+            ptt = stt - (gt0 * bt0 + gt1 * bt1)
+            p00 = gx0 * a + gx1 * b + pxt * vx
+            p01 = gx0 * b + gx1 * c + pxt * vy
+            p11 = gy0 * b + gy1 * c + pyt * vy
+            mns = torch.where(go, mn, torch.ones_like(mn))
+            ncx, ncy, nct = -w * qx / mns, -w * qy / mns, -w * qt / mns
+            n00 = ((T * sxx - w * (p00 + qx * qx)) / mns - ncx * ncx).clamp(min=1e-9)
+            n11 = ((T * syy - w * (p11 + qy * qy)) / mns - ncy * ncy).clamp(min=1e-9)
+            ntt = ((T * stt - w * (ptt + qt * qt)) / mns - nct * nct).clamp(min=1e-9)
+            n01 = (T * sxy - w * (p01 + qx * qy)) / mns - ncx * ncy
+            n0t = (T * sxt - w * (pxt + qx * qt)) / mns - ncx * nct
+            n1t = (T * syt - w * (pyt + qy * qt)) / mns - ncy * nct
+            lim = 0.999 * torch.sqrt(n00 * n11)
+            n01 = torch.maximum(torch.minimum(n01, lim), -lim)
+            r = (n11 * n0t * n0t - 2 * n01 * n0t * n1t + n00 * n1t * n1t) / (n00 * n11 - n01 * n01)
+            rlim = 0.999 * 0.999 * ntt
+            f = torch.where(r > rlim, torch.sqrt(rlim / r.clamp(min=1e-300)), torch.ones_like(r))
+            n0t, n1t = n0t * f, n1t * f
+            cx, cy, ct = torch.where(go, cx + ncx, cx), torch.where(go, cy + ncy, cy), torch.where(go, ct + nct, ct)
+            sxx, sxy, syy = torch.where(go, n00, sxx), torch.where(go, n01, sxy), torch.where(go, n11, syy)
+            sxt, syt, stt = torch.where(go, n0t, sxt), torch.where(go, n1t, syt), torch.where(go, ntt, stt)
+        T = torch.where(go, mn, T)
+        done = done | stop
+
+    color = color + T[:, None] * bg[None, :]
+    return color.T.reshape(3, H, W)

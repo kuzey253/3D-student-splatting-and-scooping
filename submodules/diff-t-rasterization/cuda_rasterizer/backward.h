@@ -42,7 +42,10 @@ namespace BACKWARD
 		const int* b_slot,
 		const float* optb,
 		float* dL_dB,
-		const bool exact_nu_grad);
+		const bool exact_nu_grad,
+		const int window_k = 0,
+		const float* velocities = nullptr,
+		float* dL_dvel = nullptr);
 
 	void preprocess(
 		int P, int D, int M,
@@ -75,7 +78,8 @@ namespace BACKWARD
 		const float* nu_degree,
 		const int* b_slot,
 		const float* b_keep,
-		const float* dL_dB);
+		const float* dL_dB,
+		const int window_k = 0);
 }
 
 #endif

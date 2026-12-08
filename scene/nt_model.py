@@ -242,7 +242,8 @@ class NTModel:
             {'params': [self._negative], 'lr': training_args.negetive_lr, "name": "negative"},
         ]
 
-        self.optimizer = AdamSGHMC(params=l, eps=1e-15, mdecay=C, scale_grad=1.0, mdecay_burnin=C_burnin, burnin_iterations=burnin_iterations)
+        self.optimizer = AdamSGHMC(params=l, eps=1e-15, mdecay=C, scale_grad=1.0, mdecay_burnin=C_burnin, burnin_iterations=burnin_iterations,
+                                   clip=getattr(training_args, "adam_clip", 0.0))
         self.xyz_scheduler_args = get_expon_lr_func(lr_init=training_args.position_lr_init*self.spatial_lr_scale,
                                                     lr_final=training_args.position_lr_final*self.spatial_lr_scale,
                                                     lr_delay_mult=training_args.position_lr_delay_mult,
@@ -369,6 +370,9 @@ class NTModel:
                 stored_state["exp_avg"] = torch.cat((stored_state["exp_avg"], torch.zeros_like(extension_tensor)), dim=0)
                 stored_state["exp_avg_sq"] = torch.cat((stored_state["exp_avg_sq"], torch.zeros_like(extension_tensor)), dim=0)
                 stored_state["momentum"] = torch.cat((stored_state["momentum"], torch.zeros_like(extension_tensor)), dim=0)
+                for key in ("nz_sq", "nz_n"):  # spike-clipping statistics (--adam_clip), new components start empty
+                    if key in stored_state:
+                        stored_state[key] = torch.cat((stored_state[key], torch.zeros_like(extension_tensor)), dim=0)
 
                 del self.optimizer.state[group['params'][0]]
                 group["params"][0] = nn.Parameter(torch.cat((group["params"][0], extension_tensor), dim=0).requires_grad_(True))
@@ -434,6 +438,12 @@ class NTModel:
                 else:
                     stored_state["exp_avg"] = torch.zeros_like(tensor)
                     stored_state["exp_avg_sq"] = torch.zeros_like(tensor)
+                for key in ("nz_sq", "nz_n"):  # spike-clipping statistics (--adam_clip) are reset with Adam's moments
+                    if key in stored_state:
+                        if inds is not None:
+                            stored_state[key][inds] = 0
+                        else:
+                            stored_state[key] = torch.zeros_like(tensor)
 
                 del self.optimizer.state[group['params'][0]]
                 group["params"][0] = nn.Parameter(tensor.requires_grad_(True))

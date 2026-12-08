@@ -38,8 +38,9 @@ def main():
         bg = torch.tensor([1, 1, 1] if dataset.white_background else [0, 0, 0],
                           dtype=torch.float32, device="cuda")
         views = scene.getTestCameras()
-        if args.only_suffix:
-            views = [v for v in views if v.image_name.endswith(args.only_suffix)]
+        only_suffix = getattr(args, "only_suffix", None)  # get_combined_args drops options left at None
+        if only_suffix:
+            views = [v for v in views if v.image_name.endswith(only_suffix)]
         ks = dataset.kernel_size
         for v in views[:5]:
             render(v, gaussians, pipe, bg, kernel_size=ks)

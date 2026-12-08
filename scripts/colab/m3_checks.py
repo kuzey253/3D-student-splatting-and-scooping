@@ -21,6 +21,7 @@
 
 Writes /content/m0/m3_checks.json; prints M3_CHECKS=OK or M3_CHECKS=FAIL.
 """
+import os
 import json
 import math
 import sys
@@ -42,7 +43,7 @@ from scene.nt_model import NTModel  # noqa: E402
 from t_renderer import render  # noqa: E402
 from utils.graphics_utils import fov2focal, getProjectionMatrix, getWorld2View2  # noqa: E402
 
-OUT = Path("/content/m0")
+OUT = Path(os.environ.get("M0_ROOT", "/content/m0"))
 TOL = 1e-4
 BG = [0.2, 0.3, 0.4]
 PARAMS = ("_xyz", "_scaling", "_rotation", "_opacity", "_degree")
@@ -201,7 +202,7 @@ def wiring():
     return ok and off_ok and flips <= 2, rows, off_ok
 
 
-def filter_values(data=Path("/content/data/train")):
+def filter_values(data=Path(os.environ.get("M0_DATA", "/content/data")) / "train"):
     from scene.dataset_readers import sceneLoadTypeCallbacks
     info = sceneLoadTypeCallbacks["Colmap"](str(data), "images", True)
     cams = [SimpleNamespace(R=c.R, T=c.T, FoVx=c.FovX, FoVy=c.FovY, image_width=c.width,

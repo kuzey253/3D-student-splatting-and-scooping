@@ -17,7 +17,8 @@ class AdamSGHMC(Optimizer):
                  wd: float=0.00002,
                  scale_grad: float=1.,
                  mdecay_burnin: float=0.01,
-                 burnin_iterations: int=7000) -> None:
+                 burnin_iterations: int=7000,
+                 clip: float=0.0) -> None:
         
         if lr < 0.0:
             raise ValueError("Invalid learning rate: {}".format(lr))
@@ -31,7 +32,8 @@ class AdamSGHMC(Optimizer):
             wd=wd,
             scale_grad=scale_grad,
             mdecay_burnin=mdecay_burnin,
-            burnin_iterations=burnin_iterations
+            burnin_iterations=burnin_iterations,
+            clip=clip
         )
         super().__init__(params, defaults)
 
@@ -71,6 +73,21 @@ class AdamSGHMC(Optimizer):
 
                 if group['weight_decay'] != 0:
                     grad = grad.add(group['weight_decay'], parameter.data)
+
+                # Mip-SSS spike clipping (--adam_clip c > 0; off = SSS unchanged): each element's gradient is clipped to
+                # c x the RMS of that element's own past non-zero gradients (EMA 0.99, bias-corrected per element,
+                # after 10 non-zero steps), before it enters Adam's moments. The RMS is tracked on clipped values.
+                if group.get('clip', 0.0) > 0:
+                    if 'nz_sq' not in state:
+                        state['nz_sq'] = torch.zeros_like(grad)
+                        state['nz_n'] = torch.zeros_like(grad)
+                    nz = grad != 0
+                    rms = (state['nz_sq'] / (1 - 0.99 ** state['nz_n']).clamp_min(1e-12)).sqrt()
+                    lim = group['clip'] * rms
+                    use = nz & (state['nz_n'] >= 10)
+                    grad = torch.where(use, torch.maximum(torch.minimum(grad, lim), -lim), grad)
+                    state['nz_sq'] = torch.where(nz, 0.99 * state['nz_sq'] + 0.01 * grad * grad, state['nz_sq'])
+                    state['nz_n'] = state['nz_n'] + nz.to(grad.dtype)
                 
                  # Decay the first and second moment running average coefficient
                 exp_avg.mul_(beta1).add_(grad, alpha=1 - beta1)

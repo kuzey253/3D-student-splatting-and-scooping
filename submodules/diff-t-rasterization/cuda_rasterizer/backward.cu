@@ -12,6 +12,7 @@
 #include "backward.h"
 #include "auxiliary.h"
 #include "mip_optionb.h"
+#include "mip_window.h"
 #include <cooperative_groups.h>
 #include <cooperative_groups/reduce.h>
 namespace cg = cooperative_groups;
@@ -154,7 +155,8 @@ __global__ void computeCov2DCUDA(int P,
 	float* dL_dcov,
 	const float* opacities,
 	float* dL_dopacity,
-	const float kernel_size)
+	const float kernel_size,
+	const bool direct_cov)
 {
 	auto idx = cg::this_grid().thread_rank();
 	if (idx >= P || !(radii[idx] > 0))
@@ -228,8 +230,17 @@ __global__ void computeCov2DCUDA(int P,
 	float dL_da = 0, dL_db = 0, dL_dc = 0;
 	float denom2inv = 1.0f / ((denom * denom) + 0.0000001f);
 
-	if (denom2inv != 0)
+	if (direct_cov || denom2inv != 0)
 	{
+		if (direct_cov)
+		{
+			// Mip-SSS in-pixel windows (M7): renderWindowCUDA already accumulated dL/d(Σxx, Σxy, Σyy)
+			dL_da = dL_dconic.x;
+			dL_db = dL_dconic.y;
+			dL_dc = dL_dconic.z;
+		}
+		else
+		{
 		// Gradients of loss w.r.t. entries of 2D covariance matrix,
 		// given gradients of loss w.r.t. conic matrix (inverse covariance matrix).
 		// e.g., dL / da = dL / d_conic_a * d_conic_a / d_a
@@ -243,6 +254,7 @@ __global__ void computeCov2DCUDA(int P,
 			dL_da += dL_dcoef * 0.5f * coef * (c_0 / det_0 - c / det_1);
 			dL_dc += dL_dcoef * 0.5f * coef * (a_0 / det_0 - a / det_1);
 			dL_db += dL_dcoef * coef * b * (1.0f / det_1 - 1.0f / det_0);
+		}
 		}
 
 		// Gradients of loss L w.r.t. each 3D covariance matrix (Vrk) entry, 
@@ -651,6 +663,349 @@ renderCUDA(
 	}
 }
 
+// Backward of renderWindowCUDA (M7, mip_window.h). The window recursion cannot be run back to
+// front, so the pixel is replayed front to back twice: pass 0 gets each window's total colour,
+// pass 1 the gradients, with "everything behind this component" = total - prefix. Window centres
+// and covariances are constants for the gradient. dL_dcov2D receives dL/d(Σxx, Σxy, Σyy) directly
+// (x, y, w), with Σxy counted once for both off-diagonal entries.
+template <uint32_t C>
+__global__ void __launch_bounds__(BLOCK_X * BLOCK_Y)
+renderWindowCUDA(
+	const uint2* __restrict__ ranges,
+	const uint32_t* __restrict__ point_list,
+	int W, int H,
+	const float* __restrict__ bg_color,
+	const float2* __restrict__ points_xy_image,
+	const float4* __restrict__ cov_opacity,
+	const float* __restrict__ colors,
+	const uint32_t* __restrict__ n_contrib,
+	const float* __restrict__ dL_dpixels,
+	float3* __restrict__ dL_dmean2D,
+	float4* __restrict__ dL_dcov2D,
+	float* __restrict__ dL_dopacity,
+	float* __restrict__ dL_dcolors,
+	const float* __restrict__ nu_degree,
+	float* __restrict__ dL_dnudegree,
+	const float* __restrict__ negative_value,
+	const bool exact_nu_grad,
+	const int K)
+{
+	auto block = cg::this_thread_block();
+	const uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
+	const uint2 pix_min = { block.group_index().x * BLOCK_X, block.group_index().y * BLOCK_Y };
+	const uint2 pix = { pix_min.x + block.thread_index().x, pix_min.y + block.thread_index().y };
+	const uint32_t pix_id = W * pix.y + pix.x;
+	const float2 pixf = { (float)pix.x, (float)pix.y };
+
+	const bool inside = pix.x < W&& pix.y < H;
+	const uint2 range = ranges[block.group_index().y * horizontal_blocks + block.group_index().x];
+	const int rounds = ((range.y - range.x + BLOCK_SIZE - 1) / BLOCK_SIZE);
+
+	__shared__ int collected_id[BLOCK_SIZE];
+	__shared__ float2 collected_xy[BLOCK_SIZE];
+	__shared__ float4 collected_cov_opacity[BLOCK_SIZE];
+	__shared__ float collected_colors[C * BLOCK_SIZE];
+	__shared__ float collected_nu_degree[BLOCK_SIZE];
+	__shared__ float collected_negative_value[BLOCK_SIZE];
+
+	const uint32_t last_contributor = inside ? n_contrib[pix_id] : 0;
+	float dL_dpixel[C];
+	if (inside)
+		for (int i = 0; i < C; i++)
+			dL_dpixel[i] = dL_dpixels[i * H * W + pix_id];
+
+	const float ddelx_dx = 0.5 * W;
+	const float ddely_dy = 0.5 * H;
+	const float thr = 0.0001f / K;
+
+	WinState win[WIN_MAX];
+	float tot[WIN_MAX][C];
+	float pre[WIN_MAX][C];
+
+	for (int pass = 0; pass < 2; pass++)
+	{
+		win_init(win, K, pixf.x, pixf.y);
+		for (int k = 0; k < K; k++)
+			for (int ch = 0; ch < C; ch++)
+				pre[k][ch] = 0.0f;
+		uint32_t contributor = 0;
+		bool act = inside && last_contributor > 0;
+		int toDo = range.y - range.x;
+
+		for (int i = 0; i < rounds; i++, toDo -= BLOCK_SIZE)
+		{
+			block.sync();
+			const int progress = i * BLOCK_SIZE + block.thread_rank();
+			if (range.x + progress < range.y)
+			{
+				const int coll_id = point_list[range.x + progress];
+				collected_id[block.thread_rank()] = coll_id;
+				collected_xy[block.thread_rank()] = points_xy_image[coll_id];
+				collected_cov_opacity[block.thread_rank()] = cov_opacity[coll_id];
+				for (int ch = 0; ch < C; ch++)
+					collected_colors[ch * BLOCK_SIZE + block.thread_rank()] = colors[coll_id * C + ch];
+				collected_nu_degree[block.thread_rank()] = nu_degree[coll_id];
+				collected_negative_value[block.thread_rank()] = negative_value[coll_id];
+			}
+			block.sync();
+
+			for (int j = 0; act && j < min(BLOCK_SIZE, toDo); j++)
+			{
+				contributor++;
+				if (contributor > last_contributor)
+				{
+					act = false;
+					break;
+				}
+
+				const float2 xy = collected_xy[j];
+				const float4 cov_o = collected_cov_opacity[j];
+				const float nu = collected_nu_degree[j];
+				if (nu < 1.f)
+					continue;
+				const float neg = collected_negative_value[j];
+				const float det = cov_o.x * cov_o.z - cov_o.y * cov_o.y;
+				const int global_id = collected_id[j];
+
+				float g_w = 0.0f, g_op = 0.0f, g_mx = 0.0f, g_my = 0.0f, g_a = 0.0f, g_b = 0.0f, g_c = 0.0f, g_nu = 0.0f;
+				bool used = false;
+				for (int k = 0; k < K; k++)
+				{
+					if (win[k].done)
+						continue;
+					WinStep o;
+					if (!win_eval(win[k], xy, cov_o, det, nu, neg, o))
+						continue;
+					if (o.alpha > -1.0f / 255.0f && o.alpha < 1.0f / 255.0f)
+						continue;
+					const float Tk = win[k].T;
+					const float mn = Tk * (1 - o.alpha);
+					if (mn < thr)
+					{
+						win[k].done = true;
+						continue;
+					}
+					const float w = Tk * o.alpha;
+					for (int ch = 0; ch < C; ch++)
+						pre[k][ch] += collected_colors[ch * BLOCK_SIZE + j] * w;
+
+					if (pass == 1)
+					{
+						// colour of window k = prefix + T·alpha·c + (1 - alpha)·R, R = (total - prefix) / (1 - alpha)
+						float dL_dalpha = 0.0f;
+						for (int ch = 0; ch < C; ch++)
+							dL_dalpha += dL_dpixel[ch] * (Tk * collected_colors[ch * BLOCK_SIZE + j] - (tot[k][ch] - pre[k][ch]) / (1.f - o.alpha));
+						g_w += w;
+
+						// alpha = o·neg·coef·G (SSS passes the gradient through its alpha clamp; so does this)
+						const float dL_dcg = dL_dalpha * cov_o.w * neg;
+						const float power = -(nu + 2.0f) / 2.0f;
+						const float pw2 = powf(1.0f + o.base / nu, power - 1.0f);
+						const float dL_dbase = dL_dcg * o.coef * power / nu * pw2;
+						const float dL_dcoef = dL_dcg * o.G;
+						g_op += dL_dalpha * neg * o.coef * o.G;
+						g_mx += dL_dbase * 2.0f * o.ex;
+						g_my += dL_dbase * 2.0f * o.ey;
+						g_a += -dL_dbase * o.ex * o.ex + dL_dcoef * 0.5f * o.coef * (cov_o.z / det - o.A2 / o.detA);
+						g_c += -dL_dbase * o.ey * o.ey + dL_dcoef * 0.5f * o.coef * (cov_o.x / det - o.A0 / o.detA);
+						g_b += -dL_dbase * 2.0f * o.ex * o.ey + dL_dcoef * o.coef * (o.A1 / o.detA - cov_o.y / det);
+						float gdv = (nu + 2.0f) / 2.0f * (o.base / (nu * nu)) * pw2;
+						if (exact_nu_grad)
+							gdv -= 0.5f * log1pf(o.base / nu) * o.G;
+						g_nu += gdv * dL_dcg * o.coef;
+					}
+					win_update(win[k], cov_o, o, w, mn);
+					used = true;
+				}
+
+				if (pass == 1 && used)
+				{
+					for (int ch = 0; ch < C; ch++)
+						atomicAdd(&(dL_dcolors[global_id * C + ch]), g_w * dL_dpixel[ch]);
+					atomicAdd(&dL_dmean2D[global_id].x, g_mx * ddelx_dx);
+					atomicAdd(&dL_dmean2D[global_id].y, g_my * ddely_dy);
+					atomicAdd(&dL_dcov2D[global_id].x, g_a);
+					atomicAdd(&dL_dcov2D[global_id].y, g_b);
+					atomicAdd(&dL_dcov2D[global_id].w, g_c);
+					atomicAdd(&(dL_dopacity[global_id]), g_op);
+					atomicAdd(&(dL_dnudegree[global_id]), g_nu);
+				}
+			}
+		}
+
+		if (pass == 0)
+			for (int k = 0; k < K; k++)
+				for (int ch = 0; ch < C; ch++)
+					tot[k][ch] = pre[k][ch] + win[k].T * bg_color[ch];
+	}
+}
+
+// Backward of renderTWindowCUDA (temporal window, mip_window.h): renderWindowCUDA's backward with
+// K = 1, plus dL/dv. The window state is a constant for the gradient.
+template <uint32_t C>
+__global__ void __launch_bounds__(BLOCK_X * BLOCK_Y)
+renderTWindowCUDA(
+	const uint2* __restrict__ ranges,
+	const uint32_t* __restrict__ point_list,
+	int W, int H,
+	const float* __restrict__ bg_color,
+	const float2* __restrict__ points_xy_image,
+	const float4* __restrict__ cov_opacity,
+	const float* __restrict__ colors,
+	const uint32_t* __restrict__ n_contrib,
+	const float* __restrict__ dL_dpixels,
+	float3* __restrict__ dL_dmean2D,
+	float4* __restrict__ dL_dcov2D,
+	float* __restrict__ dL_dopacity,
+	float* __restrict__ dL_dcolors,
+	const float* __restrict__ nu_degree,
+	float* __restrict__ dL_dnudegree,
+	const float* __restrict__ negative_value,
+	const bool exact_nu_grad,
+	const float2* __restrict__ velocities,
+	float2* __restrict__ dL_dvel)
+{
+	auto block = cg::this_thread_block();
+	const uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
+	const uint2 pix_min = { block.group_index().x * BLOCK_X, block.group_index().y * BLOCK_Y };
+	const uint2 pix = { pix_min.x + block.thread_index().x, pix_min.y + block.thread_index().y };
+	const uint32_t pix_id = W * pix.y + pix.x;
+	const float2 pixf = { (float)pix.x, (float)pix.y };
+
+	const bool inside = pix.x < W&& pix.y < H;
+	const uint2 range = ranges[block.group_index().y * horizontal_blocks + block.group_index().x];
+	const int rounds = ((range.y - range.x + BLOCK_SIZE - 1) / BLOCK_SIZE);
+
+	__shared__ int collected_id[BLOCK_SIZE];
+	__shared__ float2 collected_xy[BLOCK_SIZE];
+	__shared__ float2 collected_vel[BLOCK_SIZE];
+	__shared__ float4 collected_cov_opacity[BLOCK_SIZE];
+	__shared__ float collected_colors[C * BLOCK_SIZE];
+	__shared__ float collected_nu_degree[BLOCK_SIZE];
+	__shared__ float collected_negative_value[BLOCK_SIZE];
+
+	const uint32_t last_contributor = inside ? n_contrib[pix_id] : 0;
+	float dL_dpixel[C];
+	if (inside)
+		for (int i = 0; i < C; i++)
+			dL_dpixel[i] = dL_dpixels[i * H * W + pix_id];
+
+	const float ddelx_dx = 0.5 * W;
+	const float ddely_dy = 0.5 * H;
+
+	TWinState win;
+	float tot[C];
+	float pre[C];
+
+	for (int pass = 0; pass < 2; pass++)
+	{
+		twin_init(win, pixf.x, pixf.y);
+		for (int ch = 0; ch < C; ch++)
+			pre[ch] = 0.0f;
+		uint32_t contributor = 0;
+		bool act = inside && last_contributor > 0;
+		int toDo = range.y - range.x;
+
+		for (int i = 0; i < rounds; i++, toDo -= BLOCK_SIZE)
+		{
+			block.sync();
+			const int progress = i * BLOCK_SIZE + block.thread_rank();
+			if (range.x + progress < range.y)
+			{
+				const int coll_id = point_list[range.x + progress];
+				collected_id[block.thread_rank()] = coll_id;
+				collected_xy[block.thread_rank()] = points_xy_image[coll_id];
+				collected_vel[block.thread_rank()] = velocities[coll_id];
+				collected_cov_opacity[block.thread_rank()] = cov_opacity[coll_id];
+				for (int ch = 0; ch < C; ch++)
+					collected_colors[ch * BLOCK_SIZE + block.thread_rank()] = colors[coll_id * C + ch];
+				collected_nu_degree[block.thread_rank()] = nu_degree[coll_id];
+				collected_negative_value[block.thread_rank()] = negative_value[coll_id];
+			}
+			block.sync();
+
+			for (int j = 0; act && j < min(BLOCK_SIZE, toDo); j++)
+			{
+				contributor++;
+				if (contributor > last_contributor)
+				{
+					act = false;
+					break;
+				}
+
+				const float2 vel = collected_vel[j];
+				const float4 cov_o = collected_cov_opacity[j];
+				const float nu = collected_nu_degree[j];
+				if (nu < 1.f)
+					continue;
+				const float neg = collected_negative_value[j];
+				const float det = cov_o.x * cov_o.z - cov_o.y * cov_o.y;
+				const int global_id = collected_id[j];
+
+				TWinStep t;
+				if (!twin_eval(win, collected_xy[j], vel, cov_o, det, nu, neg, t))
+					continue;
+				const WinStep& o = t.o;
+				if (o.alpha > -1.0f / 255.0f && o.alpha < 1.0f / 255.0f)
+					continue;
+				const float Tk = win.T;
+				const float mn = Tk * (1 - o.alpha);
+				if (mn < 0.0001f)
+				{
+					act = false;
+					break;
+				}
+				const float w = Tk * o.alpha;
+				for (int ch = 0; ch < C; ch++)
+					pre[ch] += collected_colors[ch * BLOCK_SIZE + j] * w;
+
+				if (pass == 1)
+				{
+					// pixel colour = prefix + T·alpha·c + (1 - alpha)·R, R = (total - prefix) / (1 - alpha)
+					float dL_dalpha = 0.0f;
+					for (int ch = 0; ch < C; ch++)
+						dL_dalpha += dL_dpixel[ch] * (Tk * collected_colors[ch * BLOCK_SIZE + j] - (tot[ch] - pre[ch]) / (1.f - o.alpha));
+
+					// alpha = o·neg·coef·G, as in renderWindowCUDA; M = Sigma + A S A^T
+					const float dL_dcg = dL_dalpha * cov_o.w * neg;
+					const float power = -(nu + 2.0f) / 2.0f;
+					const float pw2 = powf(1.0f + o.base / nu, power - 1.0f);
+					const float dL_dbase = dL_dcg * o.coef * power / nu * pw2;
+					const float dL_dcoef = dL_dcg * o.G;
+					const float g_mx = dL_dbase * 2.0f * o.ex;
+					const float g_my = dL_dbase * 2.0f * o.ey;
+					// dL/dM (per entry of the symmetric matrix) and the |Sigma| part of coef
+					const float hc = dL_dcoef * 0.5f * o.coef;
+					const float m00 = -dL_dbase * o.ex * o.ex - hc * o.A2 / o.detA;
+					const float m11 = -dL_dbase * o.ey * o.ey - hc * o.A0 / o.detA;
+					const float m01 = -dL_dbase * o.ex * o.ey + hc * o.A1 / o.detA;
+					float gdv = (nu + 2.0f) / 2.0f * (o.base / (nu * nu)) * pw2;
+					if (exact_nu_grad)
+						gdv -= 0.5f * log1pf(o.base / nu) * o.G;
+
+					for (int ch = 0; ch < C; ch++)
+						atomicAdd(&(dL_dcolors[global_id * C + ch]), w * dL_dpixel[ch]);
+					atomicAdd(&dL_dmean2D[global_id].x, g_mx * ddelx_dx);
+					atomicAdd(&dL_dmean2D[global_id].y, g_my * ddely_dy);
+					atomicAdd(&dL_dcov2D[global_id].x, m00 + hc * cov_o.z / det);
+					atomicAdd(&dL_dcov2D[global_id].y, 2.0f * m01 - 2.0f * hc * cov_o.y / det);
+					atomicAdd(&dL_dcov2D[global_id].w, m11 + hc * cov_o.x / det);
+					atomicAdd(&(dL_dopacity[global_id]), dL_dalpha * neg * o.coef * o.G);
+					atomicAdd(&(dL_dnudegree[global_id]), gdv * dL_dcg * o.coef);
+					// d = mu - A c gives ct dL/dmu; M gives -2 (dL/dM) Bt
+					atomicAdd(&dL_dvel[global_id].x, win.ct * g_mx - 2.0f * (m00 * t.bt0 + m01 * t.bt1));
+					atomicAdd(&dL_dvel[global_id].y, win.ct * g_my - 2.0f * (m01 * t.bt0 + m11 * t.bt1));
+				}
+				twin_update(win, vel, cov_o, t, w, mn);
+			}
+		}
+
+		if (pass == 0)
+			for (int ch = 0; ch < C; ch++)
+				tot[ch] = pre[ch] + win.T * bg_color[ch];
+	}
+}
+
 // Mip-SSS Option B mode (M4): replaces computeCov2DCUDA. Fast-path components chain the conic and
 // effective-opacity (o·hp) gradients through covp; Option B components bring their render-pass
 // accumulators. Both then go through optb_chain to dL/dcov3D and dL/dmean3D.
@@ -721,7 +1076,8 @@ void BACKWARD::preprocess(
 	const float* nu_degree,
 	const int* b_slot,
 	const float* b_keep,
-	const float* dL_dB)
+	const float* dL_dB,
+	const int window_k)
 {
 	// Propagate gradients for the path of 2D conic matrix computation. 
 	// Somewhat long, thus it is its own kernel rather than being part of 
@@ -747,7 +1103,8 @@ void BACKWARD::preprocess(
 		dL_dcov3D,
 		opacities,
 		dL_dopacity,
-		kernel_size);
+		kernel_size,
+		window_k > 0);
 
 	// Propagate gradients for remaining steps: finish 3D mean gradients,
 	// propagate color gradients to SH (if desireD), propagate 3D covariance
@@ -794,8 +1151,27 @@ void BACKWARD::render(
 	const int* b_slot,
 	const float* optb,
 	float* dL_dB,
-	const bool exact_nu_grad)
+	const bool exact_nu_grad,
+	const int window_k,
+	const float* velocities,
+	float* dL_dvel)
 {
+	if (velocities != nullptr)
+	{
+		renderTWindowCUDA<NUM_CHANNELS> << <grid, block >> >(
+			ranges, point_list, W, H, bg_color, means2D, conic_opacity, colors, n_contrib, dL_dpixels,
+			dL_dmean2D, dL_dconic2D, dL_dopacity, dL_dcolors, nu_degree, dL_dnudegree, negative_value,
+			exact_nu_grad, (const float2*)velocities, (float2*)dL_dvel);
+		return;
+	}
+	if (window_k > 0)
+	{
+		renderWindowCUDA<NUM_CHANNELS> << <grid, block >> >(
+			ranges, point_list, W, H, bg_color, means2D, conic_opacity, colors, n_contrib, dL_dpixels,
+			dL_dmean2D, dL_dconic2D, dL_dopacity, dL_dcolors, nu_degree, dL_dnudegree, negative_value,
+			exact_nu_grad, window_k);
+		return;
+	}
 	renderCUDA<NUM_CHANNELS> << <grid, block >> >(
 		ranges,
 		point_list,

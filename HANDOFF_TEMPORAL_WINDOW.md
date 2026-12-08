@@ -4,7 +4,7 @@ State as of 2026-12-08. This continues `HANDOFF.md` (state 2026-11-28, the Mip-S
 
 Paths: `<ws>` is the workspace directory that contains this repository as `<ws>/sss`. Run outputs are in `<ws>/runs`, data in `<ws>/data`, rasterizer builds in `<ws>/ext_*`. None of those are in git.
 
-**Nothing of this thread is committed except this file.** The code below is in the working tree of the machine it was written on. Commit or push only with the user's explicit OK each time; the fork is public.
+The code of this thread and a results snapshot (`results/deblur/`, see its README) were committed and pushed on 2026-12-08 at the user's request, while three training queues were still running; the snapshot marks them. Models, full logs and data stay outside git. Commit or push only with the user's explicit OK each time; the fork is public.
 
 ## 1. Goal
 

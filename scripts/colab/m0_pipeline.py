@@ -24,9 +24,10 @@ import sys
 import time
 from pathlib import Path
 
-M0 = Path("/content/m0")
-DATA = Path("/content/data")
-MIP = Path("/content/mip-splatting")
+# M0_ROOT, M0_DATA and M0_MIP move the run outside Colab (a local GPU); the defaults are the Colab paths
+M0 = Path(os.environ.get("M0_ROOT", "/content/m0"))
+DATA = Path(os.environ.get("M0_DATA", "/content/data"))
+MIP = Path(os.environ.get("M0_MIP", "/content/mip-splatting"))
 DRY_ITERATIONS, DRY_CAP = 1000, 100_000
 ZOOM_SCALES = (8, 4, 2, 1)
 MIP_ITERATIONS = 30_000
@@ -111,6 +112,8 @@ def run_scene(scene, dry, status, name=None, overrides=None):
     pipe_flags = ["--mip_kernel_size", str(cfg["mip_kernel_size"])] if "mip_kernel_size" in cfg else []
     if cfg.get("mip_option_b"):
         pipe_flags += ["--mip_option_b"]
+    if cfg.get("mip_window"):
+        pipe_flags += ["--mip_window", str(cfg["mip_window"])]
     if cfg.get("mip_filter_3d"):
         pipe_flags += ["--mip_filter_3d", "--mip_filter_3d_variance",
                        str(cfg.get("mip_filter_3d_variance", 0.2))]

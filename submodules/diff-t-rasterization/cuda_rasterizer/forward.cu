@@ -12,6 +12,7 @@
 #include "forward.h"
 #include "auxiliary.h"
 #include "mip_optionb.h"
+#include "mip_window.h"
 #include <cooperative_groups.h>
 #include <cooperative_groups/reduce.h>
 namespace cg = cooperative_groups;
@@ -189,7 +190,9 @@ __global__ void preprocessCUDA(int P, int D, int M,
 	const float* filter3d,
 	const bool option_b,
 	int* b_flag,
-	float* b_keep)
+	float* b_keep,
+	const int window_k,
+	const float* velocities)
 {
 	auto idx = cg::this_grid().thread_rank();
 	if (idx >= P)
@@ -228,6 +231,25 @@ __global__ void preprocessCUDA(int P, int D, int M,
 
 	// Compute 2D screen-space covariance matrix
 	float3 cov = computeCov2D(p_orig, focal_x, focal_y, tan_fovx, tan_fovy, cov3D, viewmatrix);
+
+	// Mip-SSS in-pixel windows (M7): the render pass adds each pixel's window covariance itself, so
+	// it is handed Σ and the raw opacity; culling radius and tiles use Σ + the pixel box variance.
+	const float3 cov_raw = cov;
+	if (window_k > 0)
+	{
+		if (!(cov.x * cov.z - cov.y * cov.y > 0.0f))
+			return;
+		cov.x += WIN_VAR0;
+		cov.z += WIN_VAR0;
+		// temporal window: the exposure (tau variance 1/12) smears the component along its velocity
+		if (velocities != nullptr)
+		{
+			const float vx = velocities[2 * idx], vy = velocities[2 * idx + 1];
+			cov.x += WIN_VAR0 * vx * vx;
+			cov.y += WIN_VAR0 * vx * vy;
+			cov.z += WIN_VAR0 * vy * vy;
+		}
+	}
 
 	// Mip-SSS 2D filter, Option A: Σ' = Σ + sI and opacity × sqrt(|Σ|/|Σ'|), which keeps each
 	// component's mass. Off (plain SSS, bit for bit) when kernel_size == 0.
@@ -354,6 +376,8 @@ __global__ void preprocessCUDA(int P, int D, int M,
 	points_xy_image[idx] = point_image;
 	// Inverse 2D covariance and opacity neatly pack into one float4
 	conic_opacity[idx] = { conic.x, conic.y, conic.z, opacity_eff };
+	if (window_k > 0)
+		conic_opacity[idx] = { cov_raw.x, cov_raw.y, cov_raw.z, opacities[idx] };
 	if (option_b)
 		b_flag[idx] = optb_flag ? 1 : 0;
 	tiles_touched[idx] = (rect_max.y - rect_min.y) * (rect_max.x - rect_min.x);
@@ -510,6 +534,229 @@ renderCUDA(
 	}
 }
 
+// Mip-SSS in-pixel windows (M7, mip_window.h): the transmittance left in the pixel is K Gaussian
+// windows; each component is integrated against every window and the window is re-fitted to what
+// is left. conic_opacity holds (Sigma, raw opacity) in this mode, not the conic.
+template <uint32_t CHANNELS>
+__global__ void __launch_bounds__(BLOCK_X * BLOCK_Y)
+renderWindowCUDA(
+	const uint2* __restrict__ ranges,
+	const uint32_t* __restrict__ point_list,
+	int W, int H,
+	const float2* __restrict__ points_xy_image,
+	const float* __restrict__ features,
+	const float4* __restrict__ cov_opacity,
+	float* __restrict__ final_T,
+	uint32_t* __restrict__ n_contrib,
+	const float* __restrict__ bg_color,
+	float* __restrict__ out_color,
+	const float* __restrict__ nu_degree,
+	const float* __restrict__ negative_value,
+	const int K)
+{
+	auto block = cg::this_thread_block();
+	uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
+	uint2 pix_min = { block.group_index().x * BLOCK_X, block.group_index().y * BLOCK_Y };
+	uint2 pix = { pix_min.x + block.thread_index().x, pix_min.y + block.thread_index().y };
+	uint32_t pix_id = W * pix.y + pix.x;
+	float2 pixf = { (float)pix.x, (float)pix.y };
+
+	bool inside = pix.x < W&& pix.y < H;
+	bool done = !inside;
+
+	uint2 range = ranges[block.group_index().y * horizontal_blocks + block.group_index().x];
+	const int rounds = ((range.y - range.x + BLOCK_SIZE - 1) / BLOCK_SIZE);
+	int toDo = range.y - range.x;
+
+	__shared__ int collected_id[BLOCK_SIZE];
+	__shared__ float2 collected_xy[BLOCK_SIZE];
+	__shared__ float4 collected_cov_opacity[BLOCK_SIZE];
+	__shared__ float collected_nu_degree[BLOCK_SIZE];
+	__shared__ float collected_negative_value[BLOCK_SIZE];
+
+	WinState win[WIN_MAX];
+	win_init(win, K, pixf.x, pixf.y);
+	const float thr = 0.0001f / K;
+	int alive = K;
+	uint32_t contributor = 0;
+	uint32_t last_contributor = 0;
+	float C[CHANNELS] = { 0 };
+
+	for (int i = 0; i < rounds; i++, toDo -= BLOCK_SIZE)
+	{
+		int num_done = __syncthreads_count(done);
+		if (num_done == BLOCK_SIZE)
+			break;
+
+		int progress = i * BLOCK_SIZE + block.thread_rank();
+		if (range.x + progress < range.y)
+		{
+			int coll_id = point_list[range.x + progress];
+			collected_id[block.thread_rank()] = coll_id;
+			collected_xy[block.thread_rank()] = points_xy_image[coll_id];
+			collected_cov_opacity[block.thread_rank()] = cov_opacity[coll_id];
+			collected_nu_degree[block.thread_rank()] = nu_degree[coll_id];
+			collected_negative_value[block.thread_rank()] = negative_value[coll_id];
+		}
+		block.sync();
+
+		for (int j = 0; !done && j < min(BLOCK_SIZE, toDo); j++)
+		{
+			contributor++;
+
+			const float2 xy = collected_xy[j];
+			const float4 cov_o = collected_cov_opacity[j];
+			const float nu_degree_j = collected_nu_degree[j];
+			if (nu_degree_j < 1.f)
+				continue;
+			const float negative_value_j = collected_negative_value[j];
+			const float det = cov_o.x * cov_o.z - cov_o.y * cov_o.y;
+
+			bool used = false;
+			for (int k = 0; k < K; k++)
+			{
+				if (win[k].done)
+					continue;
+				WinStep o;
+				if (!win_eval(win[k], xy, cov_o, det, nu_degree_j, negative_value_j, o))
+					continue;
+				if (o.alpha > -1.0f / 255.0f && o.alpha < 1.0f / 255.0f)
+					continue;
+				const float mn = win[k].T * (1 - o.alpha);
+				if (mn < thr)
+				{
+					win[k].done = true;
+					alive--;
+					continue;
+				}
+				const float w = win[k].T * o.alpha;
+				for (int ch = 0; ch < CHANNELS; ch++)
+					C[ch] += features[collected_id[j] * CHANNELS + ch] * w;
+				win_update(win[k], cov_o, o, w, mn);
+				used = true;
+			}
+			if (used)
+				last_contributor = contributor;
+			if (alive == 0)
+				done = true;
+		}
+	}
+
+	if (inside)
+	{
+		float T = 0.0f;
+		for (int k = 0; k < K; k++)
+			T += win[k].T;
+		final_T[pix_id] = T;
+		n_contrib[pix_id] = last_contributor;
+		for (int ch = 0; ch < CHANNELS; ch++)
+			out_color[ch * H * W + pix_id] = C[ch] + T * bg_color[ch];
+	}
+}
+
+// Temporal window (mip_window.h): renderWindowCUDA with K = 1 and a window over (x, y, tau); each
+// component moves by its screen velocity over the exposure.
+template <uint32_t CHANNELS>
+__global__ void __launch_bounds__(BLOCK_X * BLOCK_Y)
+renderTWindowCUDA(
+	const uint2* __restrict__ ranges,
+	const uint32_t* __restrict__ point_list,
+	int W, int H,
+	const float2* __restrict__ points_xy_image,
+	const float* __restrict__ features,
+	const float4* __restrict__ cov_opacity,
+	float* __restrict__ final_T,
+	uint32_t* __restrict__ n_contrib,
+	const float* __restrict__ bg_color,
+	float* __restrict__ out_color,
+	const float* __restrict__ nu_degree,
+	const float* __restrict__ negative_value,
+	const float2* __restrict__ velocities)
+{
+	auto block = cg::this_thread_block();
+	uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
+	uint2 pix_min = { block.group_index().x * BLOCK_X, block.group_index().y * BLOCK_Y };
+	uint2 pix = { pix_min.x + block.thread_index().x, pix_min.y + block.thread_index().y };
+	uint32_t pix_id = W * pix.y + pix.x;
+	float2 pixf = { (float)pix.x, (float)pix.y };
+
+	bool inside = pix.x < W&& pix.y < H;
+	bool done = !inside;
+
+	uint2 range = ranges[block.group_index().y * horizontal_blocks + block.group_index().x];
+	const int rounds = ((range.y - range.x + BLOCK_SIZE - 1) / BLOCK_SIZE);
+	int toDo = range.y - range.x;
+
+	__shared__ int collected_id[BLOCK_SIZE];
+	__shared__ float2 collected_xy[BLOCK_SIZE];
+	__shared__ float2 collected_vel[BLOCK_SIZE];
+	__shared__ float4 collected_cov_opacity[BLOCK_SIZE];
+	__shared__ float collected_nu_degree[BLOCK_SIZE];
+	__shared__ float collected_negative_value[BLOCK_SIZE];
+
+	TWinState win;
+	twin_init(win, pixf.x, pixf.y);
+	uint32_t contributor = 0;
+	uint32_t last_contributor = 0;
+	float C[CHANNELS] = { 0 };
+
+	for (int i = 0; i < rounds; i++, toDo -= BLOCK_SIZE)
+	{
+		int num_done = __syncthreads_count(done);
+		if (num_done == BLOCK_SIZE)
+			break;
+
+		int progress = i * BLOCK_SIZE + block.thread_rank();
+		if (range.x + progress < range.y)
+		{
+			int coll_id = point_list[range.x + progress];
+			collected_id[block.thread_rank()] = coll_id;
+			collected_xy[block.thread_rank()] = points_xy_image[coll_id];
+			collected_vel[block.thread_rank()] = velocities[coll_id];
+			collected_cov_opacity[block.thread_rank()] = cov_opacity[coll_id];
+			collected_nu_degree[block.thread_rank()] = nu_degree[coll_id];
+			collected_negative_value[block.thread_rank()] = negative_value[coll_id];
+		}
+		block.sync();
+
+		for (int j = 0; !done && j < min(BLOCK_SIZE, toDo); j++)
+		{
+			contributor++;
+
+			const float4 cov_o = collected_cov_opacity[j];
+			const float nu_degree_j = collected_nu_degree[j];
+			if (nu_degree_j < 1.f)
+				continue;
+			const float det = cov_o.x * cov_o.z - cov_o.y * cov_o.y;
+
+			TWinStep t;
+			if (!twin_eval(win, collected_xy[j], collected_vel[j], cov_o, det, nu_degree_j, collected_negative_value[j], t))
+				continue;
+			if (t.o.alpha > -1.0f / 255.0f && t.o.alpha < 1.0f / 255.0f)
+				continue;
+			const float mn = win.T * (1 - t.o.alpha);
+			if (mn < 0.0001f)
+			{
+				done = true;
+				continue;
+			}
+			const float w = win.T * t.o.alpha;
+			for (int ch = 0; ch < CHANNELS; ch++)
+				C[ch] += features[collected_id[j] * CHANNELS + ch] * w;
+			twin_update(win, collected_vel[j], cov_o, t, w, mn);
+			last_contributor = contributor;
+		}
+	}
+
+	if (inside)
+	{
+		final_T[pix_id] = win.T;
+		n_contrib[pix_id] = last_contributor;
+		for (int ch = 0; ch < CHANNELS; ch++)
+			out_color[ch * H * W + pix_id] = C[ch] + win.T * bg_color[ch];
+	}
+}
+
 void FORWARD::render(
 	const dim3 grid, dim3 block,
 	const uint2* ranges,
@@ -525,8 +772,24 @@ void FORWARD::render(
 	const float* nu_degree,
 	const float* negative_value,
 	const int* b_slot,
-	const float* optb)
+	const float* optb,
+	const int window_k,
+	const float* velocities)
 {
+	if (velocities != nullptr)
+	{
+		renderTWindowCUDA<NUM_CHANNELS> << <grid, block >> > (
+			ranges, point_list, W, H, means2D, colors, conic_opacity, final_T, n_contrib,
+			bg_color, out_color, nu_degree, negative_value, (const float2*)velocities);
+		return;
+	}
+	if (window_k > 0)
+	{
+		renderWindowCUDA<NUM_CHANNELS> << <grid, block >> > (
+			ranges, point_list, W, H, means2D, colors, conic_opacity, final_T, n_contrib,
+			bg_color, out_color, nu_degree, negative_value, window_k);
+		return;
+	}
 	renderCUDA<NUM_CHANNELS> << <grid, block >> > (
 		ranges,
 		point_list,
@@ -575,7 +838,9 @@ void FORWARD::preprocess(int P, int D, int M,
 	const float* filter3d,
 	const bool option_b,
 	int* b_flag,
-	float* b_keep)
+	float* b_keep,
+	const int window_k,
+	const float* velocities)
 {
 	preprocessCUDA<NUM_CHANNELS> << <(P + 255) / 256, 256 >> > (
 		P, D, M,
@@ -609,7 +874,9 @@ void FORWARD::preprocess(int P, int D, int M,
 		filter3d,
 		option_b,
 		b_flag,
-		b_keep
+		b_keep,
+		window_k,
+		velocities
 		);
 }
 

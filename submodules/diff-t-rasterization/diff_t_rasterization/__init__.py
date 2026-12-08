@@ -32,7 +32,8 @@ def rasterize_t(
     nu_degree,
     cover,
     negative_value,
-    filter_3d
+    filter_3d,
+    velocities2D=None
 ):
     return _RasterizeT.apply(
         means3D,
@@ -47,7 +48,8 @@ def rasterize_t(
         nu_degree,
         cover,
         negative_value,
-        filter_3d
+        filter_3d,
+        velocities2D if velocities2D is not None else torch.Tensor([])
     )
 
 class _RasterizeT(torch.autograd.Function):
@@ -66,7 +68,8 @@ class _RasterizeT(torch.autograd.Function):
         nu_degree,
         cover,
         negative_value,
-        filter_3d
+        filter_3d,
+        velocities2D
     ):
 
         # Restructure arguments the way that the C++ lib expects them
@@ -95,7 +98,10 @@ class _RasterizeT(torch.autograd.Function):
             negative_value,
             raster_settings.kernel_size,
             filter_3d,
-            raster_settings.option_b
+            raster_settings.option_b,
+            # temporal window (mip_window.h): one window over (x, y, tau), selected by passing the velocities
+            1 if raster_settings.mip_twindow else raster_settings.window_k,
+            velocities2D
         )
 
         # Invoke C++/CUDA rasterizer
@@ -113,7 +119,7 @@ class _RasterizeT(torch.autograd.Function):
         # Keep relevant tensors for backward
         ctx.raster_settings = raster_settings
         ctx.num_rendered = num_rendered
-        ctx.save_for_backward(colors_precomp, means3D, scales, rotations, cov3Ds_precomp, radii, sh, geomBuffer, binningBuffer, imgBuffer, nu_degree, negative_value, opacities, filter_3d, optbBuffer)
+        ctx.save_for_backward(colors_precomp, means3D, scales, rotations, cov3Ds_precomp, radii, sh, geomBuffer, binningBuffer, imgBuffer, nu_degree, negative_value, opacities, filter_3d, optbBuffer, velocities2D)
         if os.environ.get("MIP_NAN_CAPTURE"):
             ctx.color_finite = bool(torch.isfinite(color).all())
         return color, radii
@@ -124,7 +130,7 @@ class _RasterizeT(torch.autograd.Function):
         # Restore necessary values from context
         num_rendered = ctx.num_rendered
         raster_settings = ctx.raster_settings
-        colors_precomp, means3D, scales, rotations, cov3Ds_precomp, radii, sh, geomBuffer, binningBuffer, imgBuffer, nu_degree, negative_value, opacities, filter_3d, optbBuffer = ctx.saved_tensors
+        colors_precomp, means3D, scales, rotations, cov3Ds_precomp, radii, sh, geomBuffer, binningBuffer, imgBuffer, nu_degree, negative_value, opacities, filter_3d, optbBuffer, velocities2D = ctx.saved_tensors
 
         # Restructure args as C++ method expects them
         args = (raster_settings.bg,
@@ -155,19 +161,21 @@ class _RasterizeT(torch.autograd.Function):
                 filter_3d,
                 raster_settings.option_b,
                 optbBuffer,
-                raster_settings.exact_nu_grad)
+                raster_settings.exact_nu_grad,
+                1 if raster_settings.mip_twindow else raster_settings.window_k,
+                velocities2D)
 
         # Compute gradients for relevant tensors by invoking backward method
         if raster_settings.debug:
             cpu_args = cpu_deep_copy_tuple(args) # Copy them before they can be corrupted
             try:
-                grad_means2D, grad_colors_precomp, grad_opacities, grad_means3D, grad_cov3Ds_precomp, grad_sh, grad_scales, grad_rotations, grad_nu_degree, dL_dconic, dL_dB = _C.rasterize_t_backward(*args)
+                grad_means2D, grad_colors_precomp, grad_opacities, grad_means3D, grad_cov3Ds_precomp, grad_sh, grad_scales, grad_rotations, grad_nu_degree, dL_dconic, dL_dB, grad_velocities2D = _C.rasterize_t_backward(*args)
             except Exception as ex:
                 torch.save(cpu_args, "snapshot_bw.dump")
                 print("\nAn error occured in backward. Writing snapshot_bw.dump for debugging.\n")
                 raise ex
         else:
-             grad_means2D, grad_colors_precomp, grad_opacities, grad_means3D, grad_cov3Ds_precomp, grad_sh, grad_scales, grad_rotations, grad_nu_degree, dL_dconic, dL_dB = _C.rasterize_t_backward(*args)
+             grad_means2D, grad_colors_precomp, grad_opacities, grad_means3D, grad_cov3Ds_precomp, grad_sh, grad_scales, grad_rotations, grad_nu_degree, dL_dconic, dL_dB, grad_velocities2D = _C.rasterize_t_backward(*args)
 
         grads = (
             grad_means3D,
@@ -182,7 +190,8 @@ class _RasterizeT(torch.autograd.Function):
             grad_nu_degree,
             None,
             None,
-            None
+            None,
+            grad_velocities2D if raster_settings.mip_twindow else None
         )
 
         if os.environ.get("MIP_NAN_CAPTURE") and any(
@@ -277,6 +286,8 @@ class TRasterizationSettings(NamedTuple):
     kernel_size : float = 0.0  # Mip-SSS 2D filter variance s in px²; 0 = off (plain SSS)
     option_b : bool = False  # Mip-SSS Option B mode (M4); filter_3d is then σ3 per component
     exact_nu_grad : bool = False  # Mip-SSS diagnostic (M5): SSS-kernel ν gradient with SSS's omitted term
+    window_k : int = 0  # Mip-SSS in-pixel transmittance windows (M7): 0 = off, else 1, 2 or 4 windows per pixel
+    mip_twindow : bool = False  # temporal window (motion blur): one window over (x, y, tau); needs velocities2D
 
 class TRasterizer(nn.Module):
     def __init__(self, raster_settings):
@@ -294,7 +305,7 @@ class TRasterizer(nn.Module):
             
         return visible
 
-    def forward(self, means3D, means2D, opacities, nu_degree, cover, negative_value, shs = None, colors_precomp = None, scales = None, rotations = None, cov3D_precomp = None, filter_3d = None):
+    def forward(self, means3D, means2D, opacities, nu_degree, cover, negative_value, shs = None, colors_precomp = None, scales = None, rotations = None, cov3D_precomp = None, filter_3d = None, velocities2D = None):
         
         raster_settings = self.raster_settings
 
@@ -318,6 +329,15 @@ class TRasterizer(nn.Module):
         if filter_3d is None:
             filter_3d = torch.Tensor([])
 
+        # Temporal window: per-component screen velocity (N, 2), in pixels over the exposure
+        if raster_settings.mip_twindow:
+            if velocities2D is None or tuple(velocities2D.shape) != (means3D.shape[0], 2):
+                raise Exception('mip_twindow needs velocities2D of shape (N, 2)')
+            if raster_settings.window_k not in (0, 1) or raster_settings.kernel_size > 0 or raster_settings.option_b:
+                raise Exception('mip_twindow is one window: not with window_k > 1, kernel_size > 0 or option_b')
+        else:
+            velocities2D = None
+
         # Invoke C++/CUDA rasterization routine
         return rasterize_t(
             means3D,
@@ -332,7 +352,8 @@ class TRasterizer(nn.Module):
             nu_degree,
             cover,
             negative_value,
-            filter_3d
+            filter_3d,
+            velocities2D
         )
 
 def compute_relocation(opacity_old, scale_old, N, binoms, n_max):

@@ -59,7 +59,9 @@ RasterizeTCUDA(
 	const torch::Tensor& negative_value,
 	const float kernel_size,
 	const torch::Tensor& filter3d,
-	const bool option_b)
+	const bool option_b,
+	const int window_k,
+	const torch::Tensor& velocities)
 {
   if (means3D.ndimension() != 2 || means3D.size(1) != 3) {
     AT_ERROR("means3D must have dimensions (num_points, 3)");
@@ -87,6 +89,12 @@ RasterizeTCUDA(
   torch::Tensor optbBuffer = torch::empty({0}, options.device(device));
   std::function<char*(size_t)> optbFunc = resizeFunctional(optbBuffer);
   const float* filter3d_ptr = filter3d.numel() > 0 ? filter3d.contiguous().data_ptr<float>() : nullptr;
+  // temporal window (mip_window.h): on when per-component screen velocities (P, 2) are given
+  if (velocities.numel() > 0 && (velocities.ndimension() != 2 || velocities.size(0) != P || velocities.size(1) != 2 || window_k != 1)) {
+    AT_ERROR("velocities must have dimensions (num_points, 2) and window_k must be 1");
+  }
+  const torch::Tensor vel = velocities.contiguous();
+  const float* vel_ptr = vel.numel() > 0 ? vel.data_ptr<float>() : nullptr;
   
   int rendered = 0;
   if(P != 0)
@@ -127,12 +135,14 @@ RasterizeTCUDA(
 		kernel_size,
 		filter3d_ptr,
 		option_b,
-		optbFunc);
+		optbFunc,
+		window_k,
+		vel_ptr);
   }
   return std::make_tuple(rendered, out_color, radii, geomBuffer, binningBuffer, imgBuffer, optbBuffer);
 }
 
-std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor>
+std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor>
  RasterizeTBackwardCUDA(
  	const torch::Tensor& background,
 	const torch::Tensor& means3D,
@@ -162,7 +172,9 @@ std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Te
 	const torch::Tensor& filter3d,
 	const bool option_b,
 	const torch::Tensor& optbBuffer,
-	const bool exact_nu_grad) 
+	const bool exact_nu_grad,
+	const int window_k,
+	const torch::Tensor& velocities)
 {
   const int P = means3D.size(0);
   const int H = dL_dout_color.size(1);
@@ -189,6 +201,10 @@ std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Te
   // Mip-SSS Option B: per-component accumulators G_S, G_P, g_inv (mip_optionb.h)
   torch::Tensor dL_dB = torch::zeros({option_b ? P : 0, 9}, means3D.options());
   const float* filter3d_ptr = filter3d.numel() > 0 ? filter3d.contiguous().data_ptr<float>() : nullptr;
+  // temporal window: gradient of the screen velocities
+  const torch::Tensor vel = velocities.contiguous();
+  const bool twindow = vel.numel() > 0;
+  torch::Tensor dL_dvel = torch::zeros({twindow ? P : 0, 2}, means3D.options());
   
   if(P != 0)
   {  
@@ -231,11 +247,14 @@ std::tuple<torch::Tensor, torch::Tensor, torch::Tensor, torch::Tensor, torch::Te
 	  option_b,
 	  option_b ? reinterpret_cast<const char*>(optbBuffer.contiguous().data_ptr()) : nullptr,
 	  option_b ? dL_dB.data_ptr<float>() : nullptr,
-	  exact_nu_grad);
+	  exact_nu_grad,
+	  window_k,
+	  twindow ? vel.data_ptr<float>() : nullptr,
+	  twindow ? dL_dvel.data_ptr<float>() : nullptr);
   }
 
   // dL_dconic and dL_dB (Option B accumulators) are returned for the NaN capture (diff_t_rasterization)
-  return std::make_tuple(dL_dmeans2D, dL_dcolors, dL_dopacity, dL_dmeans3D, dL_dcov3D, dL_dsh, dL_dscales, dL_drotations, dL_dnudegree, dL_dconic, dL_dB);
+  return std::make_tuple(dL_dmeans2D, dL_dcolors, dL_dopacity, dL_dmeans3D, dL_dcov3D, dL_dsh, dL_dscales, dL_drotations, dL_dnudegree, dL_dconic, dL_dB, dL_dvel);
 }
 
 torch::Tensor markVisible(
