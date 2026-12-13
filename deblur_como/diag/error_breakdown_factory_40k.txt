@@ -1,0 +1,35 @@
+Looking for config file in <ws>/runs/como_20261208/full/blurfactory/model/cfg_args
+Config file found: <ws>/runs/como_20261208/full/blurfactory/model/cfg_args
+Loading trained model at iteration 40000
+TEST VIEW HOLD:  8
+Loading Training Cameras
+Loading Test Cameras
+training blur: length mean 5.90 px (min 3.00, max 9.95); directions (deg) 24 26 31 35 38 40 45 49 58 62 62 64 64 67 68 69 69 71 71 73 74 79 83 83 87 97 122 123 163
+== REGIONS
+test 0: PSNR 26.13 | error share in the 10 % strongest-gradient pixels 0.20, in the 50 % weakest 0.31
+test 1: PSNR 29.21 | error share in the 10 % strongest-gradient pixels 0.22, in the 50 % weakest 0.29
+test 2: PSNR 30.60 | error share in the 10 % strongest-gradient pixels 0.22, in the 50 % weakest 0.35
+test 3: PSNR 30.58 | error share in the 10 % strongest-gradient pixels 0.17, in the 50 % weakest 0.42
+test 4: PSNR 28.50 | error share in the 10 % strongest-gradient pixels 0.20, in the 50 % weakest 0.39
+== BANDS (all test views together)
+test PSNR of the windowed images: 29.85 dB
+0.000-0.031 c/px: error share 0.06 | kept 1.01 | if perfect 30.11 dB (+0.26)
+0.031-0.062 c/px: error share 0.07 | kept 0.94 | if perfect 30.19 dB (+0.34)
+0.062-0.125 c/px: error share 0.22 | kept 0.89 | if perfect 30.93 dB (+1.08)
+0.125-0.250 c/px: error share 0.30 | kept 0.84 | if perfect 31.40 dB (+1.55)
+0.250-0.750 c/px: error share 0.35 | kept 0.68 | if perfect 31.70 dB (+1.85)
+== DIRECTIONS (detail finer than 0.125 c/px)
+  7.5 deg: fine-error share 0.10 | kept 0.80 | if perfect +0.30 dB | training transfer best view 0.42 mean view 0.09
+ 22.5 deg: fine-error share 0.08 | kept 0.83 | if perfect +0.22 dB | training transfer best view 0.28 mean view 0.07
+ 37.5 deg: fine-error share 0.07 | kept 0.85 | if perfect +0.21 dB | training transfer best view 0.36 mean view 0.07
+ 52.5 deg: fine-error share 0.08 | kept 0.84 | if perfect +0.22 dB | training transfer best view 0.32 mean view 0.06
+ 67.5 deg: fine-error share 0.08 | kept 0.82 | if perfect +0.25 dB | training transfer best view 0.30 mean view 0.06
+ 82.5 deg: fine-error share 0.18 | kept 0.79 | if perfect +0.54 dB | training transfer best view 0.27 mean view 0.05
+ 97.5 deg: fine-error share 0.13 | kept 0.76 | if perfect +0.37 dB | training transfer best view 0.13 mean view 0.05
+112.5 deg: fine-error share 0.06 | kept 0.75 | if perfect +0.17 dB | training transfer best view 0.54 mean view 0.09
+127.5 deg: fine-error share 0.05 | kept 0.79 | if perfect +0.13 dB | training transfer best view 0.62 mean view 0.16
+142.5 deg: fine-error share 0.04 | kept 0.77 | if perfect +0.12 dB | training transfer best view 0.63 mean view 0.23
+157.5 deg: fine-error share 0.04 | kept 0.80 | if perfect +0.12 dB | training transfer best view 0.57 mean view 0.23
+172.5 deg: fine-error share 0.09 | kept 0.80 | if perfect +0.26 dB | training transfer best view 0.74 mean view 0.15
+correlation over directions, kept vs best-view transfer: -0.24
+correlation over directions, kept vs mean-view transfer: -0.28

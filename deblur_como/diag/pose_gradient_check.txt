@@ -1,0 +1,53 @@
+Looking for config file in <ws>/runs/como_20261208/blurfactory_tw4_cd_diag/model/cfg_args
+Config file found: <ws>/runs/como_20261208/blurfactory_tw4_cd_diag/model/cfg_args
+Loading trained model at iteration 12000
+TEST VIEW HOLD:  8
+
+Reading camera 1/34
+Reading camera 2/34
+Reading camera 3/34
+Reading camera 4/34
+Reading camera 5/34
+Reading camera 6/34
+Reading camera 7/34
+Reading camera 8/34
+Reading camera 9/34
+Reading camera 10/34
+Reading camera 11/34
+Reading camera 12/34
+Reading camera 13/34
+Reading camera 14/34
+Reading camera 15/34
+Reading camera 16/34
+Reading camera 17/34
+Reading camera 18/34
+Reading camera 19/34
+Reading camera 20/34
+Reading camera 21/34
+Reading camera 22/34
+Reading camera 23/34
+Reading camera 24/34
+Reading camera 25/34
+Reading camera 26/34
+Reading camera 27/34
+Reading camera 28/34
+Reading camera 29/34
+Reading camera 30/34
+Reading camera 31/34
+Reading camera 32/34
+Reading camera 33/34
+Reading camera 34/34
+Loading Training Cameras
+Loading Test Cameras
+== plain render (CoMoGaussian's rasterizer)
+R[:,0]  autograd -0.00696 +0.00580 -0.02950 | numeric -0.01041 +0.00430 -0.02371
+R[:,1]  autograd -0.01850 -0.00121 -0.05149 | numeric -0.01760 -0.00171 -0.04057
+R[:,2]  autograd +0.00724 +0.00438 +0.00562 | numeric +0.00927 +0.00455 +0.01010
+T       autograd -0.00158 -0.00480 +0.00097 | numeric -0.00154 -0.00424 +0.00117
+cosine +0.987, size ratio autograd / numeric: all 1.190, translation 1.105
+== one window pass (our rasterizer)
+R[:,0]  autograd -0.01251 +0.00802 -0.04230 | numeric -0.01435 +0.00380 -0.02577
+R[:,1]  autograd -0.01981 -0.00001 -0.07365 | numeric -0.01637 -0.00155 -0.04261
+R[:,2]  autograd +0.00930 +0.00520 +0.00753 | numeric +0.00998 +0.00363 +0.01320
+T       autograd -0.00249 -0.00635 +0.00121 | numeric -0.00119 -0.00412 +0.00169
+cosine +0.974, size ratio autograd / numeric: all 1.566, translation 1.502

@@ -1,5 +1,7 @@
 # Temporal window for motion blur: handoff
 
+> **Update 2026-12-13:** superseded by `DEBLUR_REPORT.md` for the current state, final numbers and next steps. Two statements below are corrected there: CoMoGaussian's paper numbers are scored at the given test poses, and the COLMAP copy of the data changes results by several dB.
+
 State as of 2026-12-08. This continues `HANDOFF.md` (state 2026-11-28, the Mip-SSS anti-aliasing work); read that file for the repository rules and the earlier milestones. This file covers only the thread that started on 2026-12-04.
 
 Paths: `<ws>` is the workspace directory that contains this repository as `<ws>/sss`. Run outputs are in `<ws>/runs`, data in `<ws>/data`, rasterizer builds in `<ws>/ext_*`. None of those are in git.

@@ -1,0 +1,92 @@
+Looking for config file in <ws>/runs/como_20261208/blurfactory_cd_kerneldiag/model/cfg_args
+Config file found: <ws>/runs/como_20261208/blurfactory_cd_kerneldiag/model/cfg_args
+Loading trained model at iteration 4000
+TEST VIEW HOLD:  8
+
+Reading camera 1/34
+Reading camera 2/34
+Reading camera 3/34
+Reading camera 4/34
+Reading camera 5/34
+Reading camera 6/34
+Reading camera 7/34
+Reading camera 8/34
+Reading camera 9/34
+Reading camera 10/34
+Reading camera 11/34
+Reading camera 12/34
+Reading camera 13/34
+Reading camera 14/34
+Reading camera 15/34
+Reading camera 16/34
+Reading camera 17/34
+Reading camera 18/34
+Reading camera 19/34
+Reading camera 20/34
+Reading camera 21/34
+Reading camera 22/34
+Reading camera 23/34
+Reading camera 24/34
+Reading camera 25/34
+Reading camera 26/34
+Reading camera 27/34
+Reading camera 28/34
+Reading camera 29/34
+Reading camera 30/34
+Reading camera 31/34
+Reading camera 32/34
+Reading camera 33/34
+Reading camera 34/34
+Loading Training Cameras
+Loading Test Cameras
+== TEST views: content shift relative to the sharp ground truth
+test 0: window scene (+0.10, +0.02) PSNR 25.55 | reference scene (-0.00, -0.03) PSNR 28.33
+test 1: window scene (-0.01, +0.04) PSNR 25.57 | reference scene (-0.01, -0.02) PSNR 29.23
+test 2: window scene (+0.10, +0.03) PSNR 26.87 | reference scene (+0.01, +0.02) PSNR 31.02
+test 3: window scene (+0.09, +0.01) PSNR 26.54 | reference scene (+0.01, +0.03) PSNR 30.74
+test 4: window scene (+0.07, -0.06) PSNR 25.06 | reference scene (+0.03, -0.02) PSNR 28.31
+TEST MEAN: window scene (+0.07, +0.01) | reference scene (+0.01, -0.00)
+== TRAIN views
+view  0: scene (+0.10, +0.05) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.72, -0.85) | measured (-0.77, -0.85) | blurry (-0.82, -0.89) | residual (+0.17, +0.02) | pass centres mean (-0.91, -1.07) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 36.8 dB
+view  1: scene (+0.08, +0.05) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.57, -0.64) | measured (-0.62, -0.63) | blurry (-0.60, -0.59) | residual (+0.08, -0.08) | pass centres mean (-0.73, -0.81) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 36.9 dB
+view  2: scene (+0.06, +0.06) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.37, -0.51) | measured (-0.29, -0.59) | blurry (-0.33, -0.64) | residual (+0.02, +0.00) | pass centres mean (-0.48, -0.66) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 34.8 dB
+view  3: scene (+0.05, +0.08) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.40, -0.72) | measured (-0.15, -0.70) | blurry (-0.17, -0.65) | residual (+0.07, -0.11) | pass centres mean (-0.53, -0.94) | mask 0.77 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 35.5 dB
+view  4: scene (+0.02, +0.09) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.64, -0.74) | measured (-0.01, -0.75) | blurry (-0.16, -0.79) | residual (-0.02, +0.04) | pass centres mean (-0.84, -0.97) | mask 0.77 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 35.1 dB
+view  5: scene (+0.02, +0.09) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-1.31, -1.07) | measured (-0.15, -0.80) | blurry (-0.12, -0.72) | residual (+0.05, -0.05) | pass centres mean (-1.71, -1.40) | mask 0.77 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 34.8 dB
+view  6: scene (+0.01, +0.05) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.64, -0.55) | measured (-0.12, -0.40) | blurry (-0.15, -0.28) | residual (+0.11, -0.04) | pass centres mean (-0.83, -0.71) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 35.5 dB
+view  7: scene (+0.05, +0.05) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (+0.08, -1.29) | measured (+0.35, -1.39) | blurry (+0.31, -1.29) | residual (+0.08, -0.10) | pass centres mean (+0.10, -1.66) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 33.8 dB
+view  8: scene (+0.06, +0.04) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (+0.16, -1.27) | measured (+0.23, -1.19) | blurry (+0.25, -1.12) | residual (-0.01, -0.06) | pass centres mean (+0.20, -1.62) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 32.8 dB
+view  9: scene (+0.07, +0.03) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (+0.06, -0.60) | measured (-0.14, -0.57) | blurry (-0.14, -0.49) | residual (-0.00, -0.07) | pass centres mean (+0.08, -0.75) | mask 0.80 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 33.6 dB
+view 10: scene (+0.08, +0.03) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.83, -0.52) | measured (-0.99, -0.53) | blurry (-1.05, -0.48) | residual (+0.10, -0.05) | pass centres mean (-1.04, -0.65) | mask 0.80 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 36.3 dB
+view 11: scene (+0.09, +0.03) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (+0.69, -0.85) | measured (+0.37, -0.71) | blurry (+0.27, -0.58) | residual (+0.16, -0.08) | pass centres mean (+0.87, -1.07) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 34.6 dB
+view 12: scene (+0.09, +0.01) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.10, -0.62) | measured (-0.21, -0.62) | blurry (-0.22, -0.49) | residual (+0.23, -0.12) | pass centres mean (-0.13, -0.79) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 35.4 dB
+view 13: scene (+0.09, +0.00) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.43, -0.65) | measured (-0.54, -0.70) | blurry (-0.54, -0.61) | residual (+0.06, -0.09) | pass centres mean (-0.54, -0.82) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 38.2 dB
+view 14: scene (+0.07, +0.01) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.35, -0.75) | measured (-0.38, -0.81) | blurry (-0.34, -0.74) | residual (+0.02, -0.01) | pass centres mean (-0.45, -0.96) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 34.7 dB
+view 15: scene (+0.04, +0.03) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.39, -0.96) | measured (-0.16, -0.98) | blurry (-0.20, -0.86) | residual (+0.05, -0.06) | pass centres mean (-0.50, -1.24) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 36.5 dB
+view 16: scene (+0.05, +0.02) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (+0.52, -0.90) | measured (+1.35, -0.97) | blurry (+1.38, -0.88) | residual (+0.09, -0.15) | pass centres mean (+0.67, -1.16) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 32.7 dB
+view 17: scene (-0.00, +0.02) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.19, -0.87) | measured (+0.14, -1.03) | blurry (+0.08, -0.96) | residual (-0.05, -0.06) | pass centres mean (-0.25, -1.11) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 33.5 dB
+view 18: scene (+0.02, -0.03) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.43, -0.81) | measured (-0.24, -0.82) | blurry (-0.28, -0.68) | residual (+0.00, -0.27) | pass centres mean (-0.55, -1.04) | mask 0.77 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 37.2 dB
+view 19: scene (+0.03, -0.03) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.31, -0.88) | measured (-0.28, -1.15) | blurry (-0.32, -1.08) | residual (+0.02, -0.15) | pass centres mean (-0.39, -1.12) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 37.7 dB
+view 20: scene (+0.06, -0.02) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.36, -0.42) | measured (-0.32, -0.27) | blurry (-0.31, -0.18) | residual (+0.02, -0.08) | pass centres mean (-0.46, -0.54) | mask 0.80 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 36.6 dB
+view 21: scene (+0.08, -0.01) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.04, -0.58) | measured (-0.17, -0.55) | blurry (-0.11, -0.47) | residual (-0.04, -0.05) | pass centres mean (-0.05, -0.73) | mask 0.80 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 34.3 dB
+view 22: scene (+0.09, -0.01) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.49, -1.23) | measured (-0.75, -1.30) | blurry (-0.72, -1.09) | residual (+0.01, -0.24) | pass centres mean (-0.62, -1.56) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 35.3 dB
+view 23: scene (+0.09, -0.01) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.21, -0.60) | measured (-0.20, -0.56) | blurry (-0.17, -0.49) | residual (+0.10, -0.10) | pass centres mean (-0.26, -0.76) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 37.1 dB
+view 24: scene (+0.10, -0.11) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (+0.44, -0.10) | measured (+0.23, -0.13) | blurry (+0.29, -0.15) | residual (+0.06, -0.08) | pass centres mean (+0.55, -0.12) | mask 0.79 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 36.6 dB
+view 25: scene (+0.08, -0.11) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.73, -0.47) | measured (-0.63, -0.52) | blurry (-0.68, -0.50) | residual (+0.02, -0.17) | pass centres mean (-0.95, -0.61) | mask 0.78 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 38.0 dB
+view 26: scene (+0.06, -0.09) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.45, -1.40) | measured (-0.43, -1.94) | blurry (-0.53, -2.21) | residual (+0.07, -0.22) | pass centres mean (-0.60, -1.84) | mask 0.76 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 35.3 dB
+view 27: scene (+0.02, -0.07) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.29, -0.90) | measured (-0.19, -1.08) | blurry (-0.40, -1.25) | residual (+0.14, -0.13) | pass centres mean (-0.38, -1.18) | mask 0.77 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 32.8 dB
+view 28: scene (+0.02, -0.03) | renderer (+0.00, +0.00) (windows vs dense inf dB) | predicted (-0.58, -0.92) | measured (-0.19, -1.01) | blurry (-0.30, -1.00) | residual (+0.27, -0.24) | pass centres mean (-0.76, -1.20) | mask 0.77 | pass weights 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 0.11 | fit 31.9 dB
+== TRAIN MEAN (std)
+scene           (+0.06, +0.01)  std (+0.03, +0.05)
+renderer        (+0.00, +0.00)  std (+0.00, +0.00)
+predicted       (-0.31, -0.78)  std (+0.42, +0.29)
+measured        (-0.18, -0.81)  std (+0.44, +0.37)
+blurry          (-0.21, -0.76)  std (+0.45, +0.40)
+residual        (+0.06, -0.10)  std (+0.08, +0.08)
+uniform_centre  (-0.40, -1.00)  std (+0.54, +0.37)
+all_poses_centre (-0.40, -1.00)  std (+0.54, +0.37)
+middle_pose     (-0.60, -1.35)  std (+1.06, +1.25)
+correlation over views, scene vs minus predicted, x: -0.30
+correlation over views, scene vs minus predicted, y: +0.16
+correlation over views, scene vs minus measured, x: +0.26
+correlation over views, scene vs minus measured, y: -0.07

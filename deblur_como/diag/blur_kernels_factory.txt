@@ -1,0 +1,73 @@
+Looking for config file in <ws>/runs/como_20261208/blurfactory_cd/model/cfg_args
+Config file found: <ws>/runs/como_20261208/blurfactory_cd/model/cfg_args
+Loading trained model at iteration 20000
+TEST VIEW HOLD:  8
+
+Reading camera 1/34
+Reading camera 2/34
+Reading camera 3/34
+Reading camera 4/34
+Reading camera 5/34
+Reading camera 6/34
+Reading camera 7/34
+Reading camera 8/34
+Reading camera 9/34
+Reading camera 10/34
+Reading camera 11/34
+Reading camera 12/34
+Reading camera 13/34
+Reading camera 14/34
+Reading camera 15/34
+Reading camera 16/34
+Reading camera 17/34
+Reading camera 18/34
+Reading camera 19/34
+Reading camera 20/34
+Reading camera 21/34
+Reading camera 22/34
+Reading camera 23/34
+Reading camera 24/34
+Reading camera 25/34
+Reading camera 26/34
+Reading camera 27/34
+Reading camera 28/34
+Reading camera 29/34
+Reading camera 30/34
+Reading camera 31/34
+Reading camera 32/34
+Reading camera 33/34
+Reading camera 34/34
+Loading Training Cameras
+Loading Test Cameras
+view  0: centre (-0.67, -0.91) | peak (+0, +0) share 0.12 | at pose 0.12 | length 32.2 px | fit 32.56 dB (sharp 17.56)
+view  1: centre (-0.64, -0.49) | peak (+0, +0) share 0.25 | at pose 0.25 | length 23.8 px | fit 29.16 dB (sharp 19.65)
+view  2: centre (-0.43, -0.63) | peak (+0, +0) share 0.29 | at pose 0.29 | length 14.9 px | fit 29.41 dB (sharp 20.63)
+view  3: centre (-0.50, -0.71) | peak (+0, +0) share 0.23 | at pose 0.23 | length 17.0 px | fit 29.41 dB (sharp 20.14)
+view  4: centre (-0.76, -0.85) | peak (+0, +0) share 0.15 | at pose 0.15 | length 21.3 px | fit 35.44 dB (sharp 18.93)
+view  5: centre (-1.40, -1.04) | peak (+0, +0) share 0.10 | at pose 0.10 | length 33.8 px | fit 33.50 dB (sharp 18.05)
+view  6: centre (-0.96, -0.27) | peak (+0, +0) share 0.26 | at pose 0.26 | length 18.4 px | fit 30.29 dB (sharp 21.29)
+view  7: centre (-0.02, -1.28) | peak (+0, +0) share 0.10 | at pose 0.10 | length 27.7 px | fit 33.27 dB (sharp 16.90)
+view  8: centre (+0.26, -1.25) | peak (+0, +0) share 0.11 | at pose 0.11 | length 32.3 px | fit 31.22 dB (sharp 16.64)
+view  9: centre (+0.04, -0.64) | peak (+0, +0) share 0.23 | at pose 0.23 | length 13.6 px | fit 32.79 dB (sharp 19.55)
+view 10: centre (-0.86, -0.34) | peak (+0, +0) share 0.12 | at pose 0.12 | length 26.2 px | fit 29.77 dB (sharp 19.44)
+view 11: centre (+0.64, -0.70) | peak (+0, +0) share 0.14 | at pose 0.14 | length 28.8 px | fit 30.99 dB (sharp 17.85)
+view 12: centre (-0.07, -0.66) | peak (+0, +1) share 0.22 | at pose 0.22 | length 13.2 px | fit 38.08 dB (sharp 19.04)
+view 13: centre (-0.42, -0.72) | peak (+0, +0) share 0.24 | at pose 0.24 | length 17.5 px | fit 32.04 dB (sharp 18.87)
+view 14: centre (-0.31, -0.77) | peak (+0, +0) share 0.18 | at pose 0.18 | length 18.9 px | fit 31.65 dB (sharp 18.35)
+view 15: centre (-0.41, -1.03) | peak (+0, +0) share 0.14 | at pose 0.14 | length 23.5 px | fit 31.18 dB (sharp 18.04)
+view 16: centre (+1.01, -0.95) | peak (+0, +0) share 0.11 | at pose 0.11 | length 24.2 px | fit 30.84 dB (sharp 17.33)
+view 17: centre (-0.15, -0.88) | peak (+0, +0) share 0.16 | at pose 0.16 | length 18.4 px | fit 32.21 dB (sharp 18.88)
+view 18: centre (-0.41, -0.47) | peak (+0, +0) share 0.24 | at pose 0.24 | length 26.1 px | fit 28.94 dB (sharp 20.05)
+view 19: centre (-0.34, -0.90) | peak (+0, +0) share 0.10 | at pose 0.10 | length 20.2 px | fit 32.49 dB (sharp 17.29)
+view 20: centre (-0.35, -0.26) | peak (+0, +0) share 0.39 | at pose 0.39 | length 21.8 px | fit 28.26 dB (sharp 21.58)
+view 21: centre (-0.02, -0.58) | peak (+0, +0) share 0.27 | at pose 0.27 | length 14.3 px | fit 29.93 dB (sharp 19.61)
+view 22: centre (-0.47, -1.26) | peak (+0, +0) share 0.10 | at pose 0.10 | length 29.8 px | fit 32.67 dB (sharp 16.83)
+view 23: centre (+0.07, -0.59) | peak (+0, +0) share 0.24 | at pose 0.24 | length 30.8 px | fit 27.27 dB (sharp 19.61)
+view 24: centre (+0.32, +0.03) | peak (+0, +0) share 0.37 | at pose 0.37 | length 14.1 px | fit 27.53 dB (sharp 22.23)
+view 25: centre (-0.56, -0.47) | peak (+0, +0) share 0.16 | at pose 0.16 | length 22.8 px | fit 31.95 dB (sharp 18.51)
+view 26: centre (-0.37, -1.61) | peak (+0, +0) share 0.10 | at pose 0.10 | length 33.6 px | fit 32.93 dB (sharp 16.16)
+view 27: centre (-0.40, -1.16) | peak (+0, +0) share 0.09 | at pose 0.09 | length 22.5 px | fit 32.11 dB (sharp 16.56)
+view 28: centre (-0.57, -1.02) | peak (+0, +0) share 0.11 | at pose 0.11 | length 24.4 px | fit 29.46 dB (sharp 17.07)
+ALL VIEWS centre mean (-0.30, -0.77) px, std (0.48, 0.36) px
+ALL VIEWS share of exposure within 1.5 px: of the given pose 0.18, of the kernel's peak 0.18; peak to pose distance mean 0.0 px
+kernels saved to <ws>/runs/como_20261208/diag/blur_kernels_factory.png

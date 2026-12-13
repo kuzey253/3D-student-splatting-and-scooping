@@ -36,6 +36,7 @@ SYM = os.environ.get("POSE_FREE", "") != "1"
 POSE_K = int(os.environ.get("POSE_K", "2"))  # control offsets per image (free poses only); 4 = cubic Bezier
 GAMMA = os.environ.get("GAMMA", "") == "1"
 POSE_NET = os.environ.get("POSE_NET", "") == "1"
+PIXW = os.environ.get("PIX_W", "") == "1"  # learned per-pixel weights over the passes (shallow CNN, softmax), as CoMoGaussian / CRiM-GS, instead of the plain mean
 ANCHOR = os.environ.get("POSE_ANCHOR", "") == "1"  # with POSE_FREE=1: K control offsets, mid point pinned to the dataset pose
 assert not (SYM and POSE_K != 2) and not (ANCHOR and SYM)
 TW_PX, TW_MAX = float(os.environ.get("TW_PX", "5")), int(os.environ.get("TW_MAX", "8"))
@@ -102,15 +103,27 @@ def curve(xi, s):
     return sum(math.comb(K - 1, k) * (1 - s) ** (K - 1 - k) * s ** k * xi[k] for k in range(K))
 
 
+def blend(imgs):
+    """Mean of the passes, or (PIX_W=1) a per-pixel softmax-weighted sum: one shared shallow CNN sees each pass, the mean of
+    all passes and the pass time (inputs detached) and gives that pass's logit map; zero-initialised = the plain mean."""
+    n = len(imgs)
+    if not PIXW or n == 1:
+        return sum(imgs) / n
+    mean = (sum(imgs) / n).detach()
+    x = torch.stack([torch.cat([im.detach(), mean, torch.full_like(mean[:1], (i + 0.5) / n)]) for i, im in enumerate(imgs)])
+    w = torch.softmax(S["wnet"](x), 0)  # (n, 1, H, W)
+    return (w * torch.stack(imgs)).sum(0)
+
+
 def form(cam, pc, pipe, bg, xi):
     if ARM.startswith("ms"):
         n = int(ARM[2:])
-        out, pkg = 0.0, None
+        imgs, pkg = [], None
         for i in range(n):
             s = i / (n - 1) if n > 1 else 0.5
             pkg = _render(cam, moved(cam, pc, curve(xi, s)), pipe, bg)
-            out = out + pkg["render"] / n
-        pkg["render"] = out
+            imgs.append(pkg["render"])
+        pkg["render"] = blend(imgs)
         return pkg
     assert ARM.startswith("tw"), ARM
     from types import SimpleNamespace
@@ -127,13 +140,13 @@ def form(cam, pc, pipe, bg, xi):
             print(f"DEBLUR: twa mean passes so far {S['npass'] / S['ncall']:.2f} (this view: {med:.1f} px -> {n})", flush=True)
     else:
         n = int(ARM[2:] or 1)  # tw<N>: the exposure cut into N equal parts, one temporal window each (N passes)
-    out, pkg = 0.0, None
+    imgs, pkg = [], None
     for i in range(n):
         a, b = curve(xi, i / n), curve(xi, (i + 1) / n)
         v = pix(cam, moved(cam, pc, b).get_xyz) - pix(cam, moved(cam, pc, a).get_xyz)
         pkg = _render(cam, moved(cam, pc, curve(xi, (i + 0.5) / n)), p, bg, velocities2D=v)
-        out = out + pkg["render"] / n
-    pkg["render"] = out
+        imgs.append(pkg["render"])
+    pkg["render"] = blend(imgs)
     return pkg
 
 
@@ -155,6 +168,12 @@ def _cams(cam_infos, resolution_scale, args):
             S["opt"] = torch.optim.Adam(list(S["emb"].parameters()) + list(S["net"].parameters()), lr=LR0)
         else:
             S["opt"] = torch.optim.Adam([S["xi"]], lr=LR0)
+        if PIXW:
+            C2 = torch.nn.Conv2d
+            S["wnet"] = torch.nn.Sequential(C2(7, 32, 5, padding=2), torch.nn.ReLU(), C2(32, 32, 5, padding=2), torch.nn.ReLU(), C2(32, 1, 5, padding=2)).cuda()
+            torch.nn.init.zeros_(S["wnet"][-1].weight)
+            torch.nn.init.zeros_(S["wnet"][-1].bias)
+            S["opt"].add_param_group({"params": list(S["wnet"].parameters()), "lr": LR0})
         print(f"DEBLUR: {len(out)} training views, arm {ARM}, hold {HOLD}, camera radius {S['radius']:.3f}", flush=True)
         with torch.no_grad():  # the primitive transform must equal moving the camera
             pass

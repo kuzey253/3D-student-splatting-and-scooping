@@ -1,5 +1,7 @@
 # Deblurring benchmark results (temporal window thread)
 
+> **Update 2026-12-13:** the rows marked RUNNING below have finished and two statements here were corrected (CoMoGaussian's paper numbers are scored at the given test poses; the COLMAP copy matters). See `DEBLUR_REPORT.md` at the repository root for the final tables and everything done after this snapshot.
+
 Snapshot of 2026-12-08. Context, protocol and code map: `HANDOFF_TEMPORAL_WINDOW.md` at the repository root. All numbers: Deblur-NeRF synthetic camera-motion blur, novel views, PSNR, single runs, 30k iterations. Paths were rewritten: `<ws>` is the workspace directory that holds this repository as `<ws>/sss`.
 
 ## Contents

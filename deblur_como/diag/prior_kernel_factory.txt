@@ -1,0 +1,98 @@
+Looking for config file in <ws>/runs/como_20261208/blurfactory_cd_kerneldiag/model/cfg_args
+Config file found: <ws>/runs/como_20261208/blurfactory_cd_kerneldiag/model/cfg_args
+Loading trained model at iteration 12000
+TEST VIEW HOLD:  8
+
+Reading camera 1/34
+Reading camera 2/34
+Reading camera 3/34
+Reading camera 4/34
+Reading camera 5/34
+Reading camera 6/34
+Reading camera 7/34
+Reading camera 8/34
+Reading camera 9/34
+Reading camera 10/34
+Reading camera 11/34
+Reading camera 12/34
+Reading camera 13/34
+Reading camera 14/34
+Reading camera 15/34
+Reading camera 16/34
+Reading camera 17/34
+Reading camera 18/34
+Reading camera 19/34
+Reading camera 20/34
+Reading camera 21/34
+Reading camera 22/34
+Reading camera 23/34
+Reading camera 24/34
+Reading camera 25/34
+Reading camera 26/34
+Reading camera 27/34
+Reading camera 28/34
+Reading camera 29/34
+Reading camera 30/34
+Reading camera 31/34
+Reading camera 32/34
+Reading camera 33/34
+Reading camera 34/34
+Loading Training Cameras
+Loading Test Cameras
+== KNOWN: kernel applied to a sharp test image vs kernel fitted to the network's output
+test0_kernel00: applied length  7.63 width 1.26 | fitted length  6.85 width 0.52 | length ratio 0.90 | direction gap  3.6 deg | overlap 0.20 | fit 32.9 dB
+test0_kernel01: applied length  5.50 width 1.79 | fitted length  4.42 width 0.76 | length ratio 0.80 | direction gap  0.5 deg | overlap 0.25 | fit 35.7 dB
+test0_kernel02: applied length  4.45 width 1.70 | fitted length  3.26 width 0.56 | length ratio 0.73 | direction gap 12.0 deg | overlap 0.62 | fit 35.2 dB
+test1_kernel03: applied length  4.89 width 1.89 | fitted length  3.64 width 0.57 | length ratio 0.75 | direction gap 11.6 deg | overlap 0.45 | fit 35.9 dB
+test1_kernel04: applied length  6.40 width 0.67 | fitted length  5.97 width 0.41 | length ratio 0.93 | direction gap  0.2 deg | overlap 0.27 | fit 32.6 dB
+test1_kernel05: applied length  9.44 width 1.12 | fitted length  8.66 width 0.51 | length ratio 0.92 | direction gap  0.4 deg | overlap 0.17 | fit 32.9 dB
+test2_kernel06: applied length  4.97 width 1.84 | fitted length  3.74 width 0.50 | length ratio 0.75 | direction gap  1.6 deg | overlap 0.34 | fit 34.1 dB
+test2_kernel07: applied length  8.04 width 1.07 | fitted length  7.55 width 0.48 | length ratio 0.94 | direction gap  0.2 deg | overlap 0.16 | fit 31.6 dB
+test2_kernel08: applied length  8.34 width 1.94 | fitted length  7.66 width 0.70 | length ratio 0.92 | direction gap  1.1 deg | overlap 0.15 | fit 32.9 dB
+test3_kernel09: applied length  3.85 width 1.12 | fitted length  3.27 width 0.60 | length ratio 0.85 | direction gap  3.5 deg | overlap 0.59 | fit 33.4 dB
+test3_kernel10: applied length  6.43 width 1.78 | fitted length  5.38 width 0.56 | length ratio 0.84 | direction gap  3.9 deg | overlap 0.30 | fit 33.7 dB
+test3_kernel11: applied length  6.14 width 1.96 | fitted length  5.30 width 0.77 | length ratio 0.86 | direction gap  2.9 deg | overlap 0.25 | fit 33.7 dB
+test4_kernel12: applied length  3.95 width 0.57 | fitted length  3.54 width 0.48 | length ratio 0.90 | direction gap  0.9 deg | overlap 0.72 | fit 32.1 dB
+test4_kernel13: applied length  4.61 width 0.94 | fitted length  3.82 width 0.45 | length ratio 0.83 | direction gap  2.4 deg | overlap 0.70 | fit 33.1 dB
+test4_kernel14: applied length  5.06 width 1.28 | fitted length  4.38 width 0.48 | length ratio 0.87 | direction gap  1.5 deg | overlap 0.30 | fit 33.2 dB
+KNOWN MEAN over 15: length ratio 0.85 (std 0.07, mean |ratio - 1| 0.15) | direction gap 3.1 deg | overlap 0.37
+KNOWN LONGER HALF: length ratio 0.89 | direction gap 1.6 deg | overlap 0.22
+== TRAIN: CoMoGaussian's learned kernel vs kernel implied by the 2D network
+view  0: learned length  7.63 width 1.26 | prior length  7.19 width 0.82 | length ratio 0.94 | direction gap  1.8 deg | overlap 0.38 | fit 28.9 dB
+view  1: learned length  5.50 width 1.79 | prior length  4.96 width 1.06 | length ratio 0.90 | direction gap  2.6 deg | overlap 0.32 | fit 27.4 dB
+view  2: learned length  4.45 width 1.70 | prior length  3.76 width 1.18 | length ratio 0.84 | direction gap  8.4 deg | overlap 0.65 | fit 27.2 dB
+view  3: learned length  4.89 width 1.89 | prior length  4.12 width 1.20 | length ratio 0.84 | direction gap  9.1 deg | overlap 0.32 | fit 27.7 dB
+view  4: learned length  6.40 width 0.67 | prior length  6.04 width 0.60 | length ratio 0.94 | direction gap  0.3 deg | overlap 0.51 | fit 30.1 dB
+view  5: learned length  9.44 width 1.12 | prior length  8.91 width 0.92 | length ratio 0.94 | direction gap  0.4 deg | overlap 0.27 | fit 28.9 dB
+view  6: learned length  4.97 width 1.84 | prior length  4.57 width 0.70 | length ratio 0.92 | direction gap  3.8 deg | overlap 0.36 | fit 27.9 dB
+view  7: learned length  8.04 width 1.07 | prior length  7.76 width 1.00 | length ratio 0.97 | direction gap  0.0 deg | overlap 0.24 | fit 29.0 dB
+view  8: learned length  8.34 width 1.94 | prior length  7.98 width 1.57 | length ratio 0.96 | direction gap  1.6 deg | overlap 0.28 | fit 27.8 dB
+view  9: learned length  3.85 width 1.12 | prior length  3.47 width 1.34 | length ratio 0.90 | direction gap  4.2 deg | overlap 0.58 | fit 27.3 dB
+view 10: learned length  6.43 width 1.78 | prior length  5.94 width 0.72 | length ratio 0.92 | direction gap  2.5 deg | overlap 0.37 | fit 27.1 dB
+view 11: learned length  6.14 width 1.96 | prior length  5.65 width 1.32 | length ratio 0.92 | direction gap  1.1 deg | overlap 0.34 | fit 28.0 dB
+view 12: learned length  3.95 width 0.57 | prior length  3.65 width 0.96 | length ratio 0.92 | direction gap  1.8 deg | overlap 0.65 | fit 28.1 dB
+view 13: learned length  4.61 width 0.94 | prior length  4.39 width 0.69 | length ratio 0.95 | direction gap  0.1 deg | overlap 0.45 | fit 28.1 dB
+view 14: learned length  5.06 width 1.28 | prior length  4.84 width 0.92 | length ratio 0.96 | direction gap  0.9 deg | overlap 0.46 | fit 28.1 dB
+view 15: learned length  6.14 width 1.10 | prior length  5.51 width 0.81 | length ratio 0.90 | direction gap  2.3 deg | overlap 0.49 | fit 28.1 dB
+view 16: learned length  6.57 width 1.92 | prior length  6.21 width 1.33 | length ratio 0.95 | direction gap  2.1 deg | overlap 0.33 | fit 28.2 dB
+view 17: learned length  5.03 width 0.84 | prior length  4.82 width 0.78 | length ratio 0.96 | direction gap  0.3 deg | overlap 0.51 | fit 28.8 dB
+view 18: learned length  4.94 width 2.30 | prior length  4.42 width 2.12 | length ratio 0.90 | direction gap  3.8 deg | overlap 0.38 | fit 26.7 dB
+view 19: learned length  5.95 width 1.60 | prior length  5.55 width 1.33 | length ratio 0.93 | direction gap  2.1 deg | overlap 0.25 | fit 29.2 dB
+view 20: learned length  4.04 width 1.05 | prior length  3.45 width 0.82 | length ratio 0.85 | direction gap  2.2 deg | overlap 0.67 | fit 27.2 dB
+view 21: learned length  3.62 width 1.47 | prior length  3.25 width 1.18 | length ratio 0.90 | direction gap  5.2 deg | overlap 0.53 | fit 27.9 dB
+view 22: learned length  7.97 width 1.00 | prior length  7.59 width 0.78 | length ratio 0.95 | direction gap  0.2 deg | overlap 0.41 | fit 28.0 dB
+view 23: learned length  4.87 width 2.37 | prior length  4.35 width 1.39 | length ratio 0.89 | direction gap  3.5 deg | overlap 0.45 | fit 25.5 dB
+view 24: learned length  2.97 width 1.46 | prior length  2.68 width 1.08 | length ratio 0.90 | direction gap  0.2 deg | overlap 0.50 | fit 27.3 dB
+view 25: learned length  5.95 width 0.90 | prior length  5.40 width 0.84 | length ratio 0.91 | direction gap  2.1 deg | overlap 0.48 | fit 27.8 dB
+view 26: learned length  9.98 width 0.92 | prior length  9.52 width 0.76 | length ratio 0.95 | direction gap  0.3 deg | overlap 0.12 | fit 27.6 dB
+view 27: learned length  6.93 width 0.99 | prior length  6.71 width 0.97 | length ratio 0.97 | direction gap  0.7 deg | overlap 0.36 | fit 27.4 dB
+view 28: learned length  6.81 width 1.33 | prior length  6.53 width 0.89 | length ratio 0.96 | direction gap  0.9 deg | overlap 0.33 | fit 26.4 dB
+TRAIN MEAN over 29: length ratio 0.92 (std 0.03, mean |ratio - 1| 0.08) | direction gap 2.2 deg | overlap 0.41
+TRAIN LONGER HALF: length ratio 0.94 | direction gap 1.2 deg | overlap 0.35
+== TEST: fine detail of the scene's sharp renders relative to the sharp ground truth
+test 0: gradient magnitude render / truth 0.854
+test 1: gradient magnitude render / truth 0.861
+test 2: gradient magnitude render / truth 0.873
+test 3: gradient magnitude render / truth 0.863
+test 4: gradient magnitude render / truth 0.844
+TEST MEAN gradient magnitude render / truth 0.859

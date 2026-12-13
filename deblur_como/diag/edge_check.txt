@@ -1,0 +1,76 @@
+=== blurfactory
+BLUR 10 px | pixel share: edge 28.5%  flat 20.2%
+  1 window   PSNR edge  36.57 | flat  37.73 | all  37.99
+  2 windows  PSNR edge  45.07 | flat  46.41 | all  46.49
+  4 windows  PSNR edge  52.41 | flat  56.23 | all  54.36
+  5 renders  PSNR edge  35.43 | flat  36.71 | all  36.57
+  9 renders  PSNR edge  42.16 | flat  43.29 | all  43.22
+BLUR 20 px | pixel share: edge 28.5%  flat 20.2%
+  1 window   PSNR edge  31.57 | flat  35.94 | all  33.98
+  2 windows  PSNR edge  39.47 | flat  40.24 | all  40.71
+  4 windows  PSNR edge  47.84 | flat  49.06 | all  49.16
+  5 renders  PSNR edge  31.61 | flat  33.02 | all  32.51
+  9 renders  PSNR edge  38.61 | flat  40.73 | all  39.60
+BLUR 40 px | pixel share: edge 28.5%  flat 20.2%
+  1 window   PSNR edge  28.52 | flat  33.84 | all  30.60
+  2 windows  PSNR edge  34.90 | flat  38.34 | all  36.97
+  4 windows  PSNR edge  42.81 | flat  42.58 | all  43.42
+  5 renders  PSNR edge  28.72 | flat  28.71 | all  29.03
+  9 renders  PSNR edge  35.40 | flat  36.13 | all  35.93
+=== blurcozy2room
+BLUR 10 px | pixel share: edge 21.0%  flat 23.2%
+  1 window   PSNR edge  37.65 | flat  36.35 | all  35.45
+  2 windows  PSNR edge  45.26 | flat  42.14 | all  41.99
+  4 windows  PSNR edge  52.38 | flat  51.23 | all  50.84
+  5 renders  PSNR edge  36.23 | flat  34.25 | all  34.22
+  9 renders  PSNR edge  43.58 | flat  42.09 | all  41.90
+BLUR 20 px | pixel share: edge 21.0%  flat 23.2%
+  1 window   PSNR edge  32.27 | flat  34.61 | all  33.09
+  2 windows  PSNR edge  40.44 | flat  38.70 | all  38.21
+  4 windows  PSNR edge  48.04 | flat  45.24 | all  44.98
+  5 renders  PSNR edge  32.98 | flat  31.78 | all  31.06
+  9 renders  PSNR edge  39.76 | flat  38.88 | all  38.14
+BLUR 40 px | pixel share: edge 21.0%  flat 23.2%
+  1 window   PSNR edge  29.68 | flat  33.96 | all  31.99
+  2 windows  PSNR edge  35.74 | flat  36.70 | all  35.72
+  4 windows  PSNR edge  43.95 | flat  41.41 | all  41.02
+  5 renders  PSNR edge  30.55 | flat  28.85 | all  28.44
+  9 renders  PSNR edge  36.51 | flat  34.75 | all  34.37
+=== blurpool
+BLUR 10 px | pixel share: edge 73.9%  flat 4.9%
+  1 window   PSNR edge  36.27 | flat  47.52 | all  37.29
+  2 windows  PSNR edge  43.80 | flat  54.62 | all  44.91
+  4 windows  PSNR edge  50.43 | flat  56.65 | all  51.45
+  5 renders  PSNR edge  36.56 | flat  46.02 | all  37.61
+  9 renders  PSNR edge  42.98 | flat  52.08 | all  44.05
+BLUR 20 px | pixel share: edge 73.9%  flat 4.9%
+  1 window   PSNR edge  32.38 | flat  42.04 | all  33.45
+  2 windows  PSNR edge  38.78 | flat  49.81 | all  39.92
+  4 windows  PSNR edge  46.37 | flat  56.78 | all  47.48
+  5 renders  PSNR edge  33.78 | flat  42.31 | all  34.79
+  9 renders  PSNR edge  39.98 | flat  49.22 | all  41.03
+BLUR 40 px | pixel share: edge 73.9%  flat 4.9%
+  1 window   PSNR edge  30.14 | flat  36.93 | all  31.20
+  2 windows  PSNR edge  34.68 | flat  43.93 | all  35.78
+  4 windows  PSNR edge  41.38 | flat  51.40 | all  42.46
+  5 renders  PSNR edge  31.32 | flat  37.12 | all  32.19
+  9 renders  PSNR edge  37.01 | flat  44.63 | all  37.97
+=== blurtanabata
+BLUR 10 px | pixel share: edge 37.7%  flat 3.6%
+  1 window   PSNR edge  32.76 | flat  38.83 | all  35.45
+  2 windows  PSNR edge  41.77 | flat  45.97 | all  43.79
+  4 windows  PSNR edge  47.73 | flat  50.86 | all  49.87
+  5 renders  PSNR edge  33.05 | flat  36.54 | all  34.61
+  9 renders  PSNR edge  39.78 | flat  43.46 | all  41.56
+BLUR 20 px | pixel share: edge 37.7%  flat 3.6%
+  1 window   PSNR edge  28.17 | flat  33.18 | all  30.97
+  2 windows  PSNR edge  35.56 | flat  41.96 | all  38.25
+  4 windows  PSNR edge  44.58 | flat  47.88 | all  46.57
+  5 renders  PSNR edge  29.64 | flat  31.88 | all  31.14
+  9 renders  PSNR edge  36.68 | flat  38.55 | all  38.00
+BLUR 40 px | pixel share: edge 37.7%  flat 3.6%
+  1 window   PSNR edge  26.00 | flat  29.89 | all  28.59
+  2 windows  PSNR edge  30.80 | flat  35.46 | all  33.51
+  4 windows  PSNR edge  38.29 | flat  43.95 | all  40.94
+  5 renders  PSNR edge  26.33 | flat  28.86 | all  27.87
+  9 renders  PSNR edge  33.44 | flat  35.02 | all  34.61

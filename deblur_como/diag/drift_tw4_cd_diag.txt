@@ -1,0 +1,96 @@
+== iteration 4000
+view  0: centre offset (-0.54, -0.80) px, extent  24.2 px | fit window 35.72, fit 9 renders 29.13, sharp 20.35, mask 0.65
+view  1: centre offset (-0.12, +0.03) px, extent  15.5 px | fit window 36.39, fit 9 renders 30.93, sharp 23.24, mask 0.65
+view  2: centre offset (-0.05, -0.04) px, extent   9.6 px | fit window 34.46, fit 9 renders 31.32, sharp 25.12, mask 0.64
+view  3: centre offset (-0.20, -0.40) px, extent  13.5 px | fit window 35.96, fit 9 renders 31.31, sharp 24.32, mask 0.63
+view  4: centre offset (-0.16, -0.15) px, extent  20.3 px | fit window 35.22, fit 9 renders 29.93, sharp 22.63, mask 0.63
+view  5: centre offset (-0.50, -0.43) px, extent  29.9 px | fit window 34.10, fit 9 renders 29.44, sharp 21.02, mask 0.63
+view  6: centre offset (-0.62, -0.06) px, extent  15.9 px | fit window 33.25, fit 9 renders 31.45, sharp 25.33, mask 0.64
+view  7: centre offset (+0.15, -0.42) px, extent  23.7 px | fit window 33.06, fit 9 renders 28.32, sharp 19.51, mask 0.64
+view  8: centre offset (+0.49, -0.66) px, extent  28.3 px | fit window 31.90, fit 9 renders 27.78, sharp 19.06, mask 0.65
+view  9: centre offset (+0.36, -0.32) px, extent  10.1 px | fit window 33.52, fit 9 renders 30.40, sharp 23.54, mask 0.66
+view 10: centre offset (-0.30, +0.11) px, extent  21.1 px | fit window 35.37, fit 9 renders 30.50, sharp 22.89, mask 0.66
+view 11: centre offset (+0.72, -0.38) px, extent  23.1 px | fit window 34.10, fit 9 renders 28.51, sharp 20.25, mask 0.65
+view 12: centre offset (+0.11, -0.30) px, extent  11.3 px | fit window 34.71, fit 9 renders 30.25, sharp 22.33, mask 0.65
+view 13: centre offset (-0.29, -0.09) px, extent  12.0 px | fit window 37.18, fit 9 renders 31.44, sharp 22.22, mask 0.65
+view 14: centre offset (-0.30, -0.30) px, extent  12.9 px | fit window 34.92, fit 9 renders 30.36, sharp 21.85, mask 0.64
+view 15: centre offset (-0.16, -0.35) px, extent  19.8 px | fit window 36.02, fit 9 renders 30.19, sharp 21.63, mask 0.64
+view 16: centre offset (+0.63, -0.47) px, extent  23.4 px | fit window 32.09, fit 9 renders 27.60, sharp 20.30, mask 0.64
+view 17: centre offset (+0.14, +0.14) px, extent  15.8 px | fit window 33.39, fit 9 renders 30.13, sharp 22.83, mask 0.64
+view 18: centre offset (-0.18, +0.09) px, extent  15.2 px | fit window 36.55, fit 9 renders 32.01, sharp 24.70, mask 0.64
+view 19: centre offset (-0.15, -0.71) px, extent  17.7 px | fit window 37.43, fit 9 renders 29.15, sharp 20.69, mask 0.65
+view 20: centre offset (-0.28, +0.17) px, extent   9.7 px | fit window 33.32, fit 9 renders 31.68, sharp 25.46, mask 0.66
+view 21: centre offset (+0.31, -0.32) px, extent  10.6 px | fit window 34.12, fit 9 renders 30.32, sharp 23.30, mask 0.66
+view 22: centre offset (-0.24, -0.65) px, extent  26.4 px | fit window 34.31, fit 9 renders 28.60, sharp 18.86, mask 0.65
+view 23: centre offset (-0.09, -0.19) px, extent  10.0 px | fit window 36.02, fit 9 renders 31.79, sharp 23.38, mask 0.65
+view 24: centre offset (+0.69, +0.45) px, extent   9.5 px | fit window 33.61, fit 9 renders 31.57, sharp 24.37, mask 0.65
+view 25: centre offset (-0.29, +0.12) px, extent  19.7 px | fit window 36.36, fit 9 renders 30.52, sharp 21.55, mask 0.64
+view 26: centre offset (-0.23, -0.80) px, extent  32.9 px | fit window 33.39, fit 9 renders 28.81, sharp 18.81, mask 0.63
+view 27: centre offset (-0.21, -0.13) px, extent  17.1 px | fit window 34.09, fit 9 renders 28.54, sharp 19.59, mask 0.63
+view 28: centre offset (-0.44, -0.20) px, extent  18.5 px | fit window 31.46, fit 9 renders 27.69, sharp 20.18, mask 0.63
+ALL VIEWS centre offset mean (-0.06, -0.24) px, std (0.36, 0.31) px
+== iteration 8000
+view  0: centre offset (-0.48, -0.48) px, extent  25.5 px | fit window 38.97, fit 9 renders 29.94, sharp 18.87, mask 0.83
+view  1: centre offset (-0.32, -0.08) px, extent  18.3 px | fit window 39.63, fit 9 renders 31.53, sharp 21.09, mask 0.83
+view  2: centre offset (-0.15, -0.04) px, extent  14.1 px | fit window 36.88, fit 9 renders 31.34, sharp 22.50, mask 0.83
+view  3: centre offset (-0.18, -0.19) px, extent  17.1 px | fit window 38.51, fit 9 renders 31.65, sharp 21.91, mask 0.82
+view  4: centre offset (-0.25, -0.23) px, extent  22.8 px | fit window 37.18, fit 9 renders 30.73, sharp 20.77, mask 0.81
+view  5: centre offset (-1.01, -0.47) px, extent  36.8 px | fit window 36.49, fit 9 renders 29.78, sharp 19.53, mask 0.81
+view  6: centre offset (-0.33, +0.12) px, extent  18.8 px | fit window 36.89, fit 9 renders 32.72, sharp 23.29, mask 0.82
+view  7: centre offset (+0.36, -0.72) px, extent  29.6 px | fit window 36.31, fit 9 renders 29.27, sharp 18.16, mask 0.82
+view  8: centre offset (+0.55, -0.68) px, extent  30.4 px | fit window 34.58, fit 9 renders 28.31, sharp 17.80, mask 0.82
+view  9: centre offset (+0.34, -0.06) px, extent  12.8 px | fit window 36.95, fit 9 renders 30.77, sharp 21.29, mask 0.84
+view 10: centre offset (-0.60, +0.09) px, extent  21.5 px | fit window 38.68, fit 9 renders 31.73, sharp 21.00, mask 0.84
+view 11: centre offset (+0.80, -0.24) px, extent  24.0 px | fit window 37.52, fit 9 renders 29.15, sharp 18.91, mask 0.83
+view 12: centre offset (+0.14, -0.02) px, extent  13.0 px | fit window 39.18, fit 9 renders 31.15, sharp 20.86, mask 0.84
+view 13: centre offset (-0.26, -0.03) px, extent  14.6 px | fit window 40.62, fit 9 renders 30.99, sharp 20.50, mask 0.84
+view 14: centre offset (-0.15, -0.12) px, extent  17.7 px | fit window 38.77, fit 9 renders 30.04, sharp 20.19, mask 0.83
+view 15: centre offset (-0.17, -0.30) px, extent  22.4 px | fit window 38.27, fit 9 renders 30.30, sharp 19.95, mask 0.82
+view 16: centre offset (+0.83, -0.31) px, extent  23.6 px | fit window 34.87, fit 9 renders 28.97, sharp 19.06, mask 0.82
+view 17: centre offset (+0.19, -0.18) px, extent  17.1 px | fit window 36.20, fit 9 renders 30.30, sharp 21.09, mask 0.82
+view 18: centre offset (-0.18, -0.11) px, extent  17.5 px | fit window 39.29, fit 9 renders 32.31, sharp 22.54, mask 0.82
+view 19: centre offset (-0.10, -0.29) px, extent  20.0 px | fit window 40.10, fit 9 renders 30.02, sharp 19.32, mask 0.83
+view 20: centre offset (-0.18, +0.26) px, extent  12.5 px | fit window 38.48, fit 9 renders 34.07, sharp 23.74, mask 0.84
+view 21: centre offset (+0.18, -0.03) px, extent  12.6 px | fit window 38.60, fit 9 renders 31.18, sharp 21.46, mask 0.84
+view 22: centre offset (-0.31, -0.67) px, extent  27.8 px | fit window 36.01, fit 9 renders 29.26, sharp 17.94, mask 0.83
+view 23: centre offset (-0.14, -0.02) px, extent  13.4 px | fit window 38.70, fit 9 renders 31.98, sharp 21.39, mask 0.84
+view 24: centre offset (+0.62, +0.59) px, extent  10.4 px | fit window 38.07, fit 9 renders 33.59, sharp 22.67, mask 0.84
+view 25: centre offset (-0.45, +0.20) px, extent  20.7 px | fit window 39.06, fit 9 renders 30.23, sharp 20.17, mask 0.83
+view 26: centre offset (-0.22, -1.05) px, extent  36.6 px | fit window 36.37, fit 9 renders 29.12, sharp 18.00, mask 0.81
+view 27: centre offset (-0.23, +0.01) px, extent  19.0 px | fit window 37.62, fit 9 renders 29.43, sharp 18.61, mask 0.81
+view 28: centre offset (-0.40, -0.31) px, extent  22.7 px | fit window 34.06, fit 9 renders 28.68, sharp 19.06, mask 0.81
+ALL VIEWS centre offset mean (-0.07, -0.18) px, std (0.42, 0.33) px
+== iteration 12000
+view  0: centre offset (-0.54, -0.46) px, extent  25.8 px | fit window 39.56, fit 9 renders 30.05, sharp 18.74, mask 0.85
+view  1: centre offset (-0.30, -0.09) px, extent  18.8 px | fit window 40.84, fit 9 renders 31.67, sharp 20.84, mask 0.85
+view  2: centre offset (-0.07, -0.01) px, extent  14.5 px | fit window 37.89, fit 9 renders 31.75, sharp 22.11, mask 0.85
+view  3: centre offset (-0.09, -0.15) px, extent  17.9 px | fit window 39.86, fit 9 renders 31.74, sharp 21.53, mask 0.84
+view  4: centre offset (-0.19, -0.23) px, extent  23.2 px | fit window 38.40, fit 9 renders 30.68, sharp 20.42, mask 0.84
+view  5: centre offset (-0.89, -0.50) px, extent  36.7 px | fit window 37.85, fit 9 renders 29.89, sharp 19.24, mask 0.84
+view  6: centre offset (-0.32, +0.12) px, extent  19.5 px | fit window 38.74, fit 9 renders 32.92, sharp 22.71, mask 0.84
+view  7: centre offset (+0.35, -0.69) px, extent  29.9 px | fit window 37.28, fit 9 renders 29.30, sharp 17.93, mask 0.84
+view  8: centre offset (+0.54, -0.64) px, extent  30.6 px | fit window 36.06, fit 9 renders 28.36, sharp 17.63, mask 0.85
+view  9: centre offset (+0.32, -0.05) px, extent  13.2 px | fit window 38.49, fit 9 renders 30.99, sharp 21.02, mask 0.87
+view 10: centre offset (-0.65, +0.08) px, extent  21.8 px | fit window 39.36, fit 9 renders 31.66, sharp 20.76, mask 0.86
+view 11: centre offset (+0.82, -0.22) px, extent  23.9 px | fit window 38.35, fit 9 renders 29.35, sharp 18.78, mask 0.86
+view 12: centre offset (+0.11, -0.01) px, extent  13.0 px | fit window 40.54, fit 9 renders 31.63, sharp 20.68, mask 0.87
+view 13: centre offset (-0.31, -0.07) px, extent  15.9 px | fit window 41.17, fit 9 renders 30.88, sharp 20.27, mask 0.86
+view 14: centre offset (-0.11, -0.12) px, extent  18.4 px | fit window 40.18, fit 9 renders 30.21, sharp 19.88, mask 0.85
+view 15: centre offset (-0.13, -0.25) px, extent  23.1 px | fit window 39.52, fit 9 renders 30.05, sharp 19.61, mask 0.85
+view 16: centre offset (+0.87, -0.28) px, extent  23.6 px | fit window 36.19, fit 9 renders 29.11, sharp 18.75, mask 0.85
+view 17: centre offset (+0.23, -0.26) px, extent  18.8 px | fit window 37.77, fit 9 renders 30.19, sharp 20.63, mask 0.85
+view 18: centre offset (-0.15, -0.12) px, extent  18.9 px | fit window 40.61, fit 9 renders 31.90, sharp 21.91, mask 0.84
+view 19: centre offset (-0.07, -0.22) px, extent  20.2 px | fit window 40.56, fit 9 renders 30.25, sharp 18.95, mask 0.85
+view 20: centre offset (-0.20, +0.27) px, extent  13.1 px | fit window 39.48, fit 9 renders 34.16, sharp 23.20, mask 0.86
+view 21: centre offset (+0.16, -0.01) px, extent  13.0 px | fit window 40.13, fit 9 renders 31.29, sharp 21.17, mask 0.87
+view 22: centre offset (-0.34, -0.63) px, extent  28.4 px | fit window 36.92, fit 9 renders 29.27, sharp 17.84, mask 0.86
+view 23: centre offset (-0.14, +0.02) px, extent  14.2 px | fit window 39.47, fit 9 renders 31.81, sharp 21.13, mask 0.86
+view 24: centre offset (+0.62, +0.63) px, extent  10.2 px | fit window 39.08, fit 9 renders 33.75, sharp 22.25, mask 0.87
+view 25: centre offset (-0.48, +0.19) px, extent  20.7 px | fit window 40.56, fit 9 renders 30.43, sharp 19.81, mask 0.85
+view 26: centre offset (-0.17, -0.96) px, extent  36.7 px | fit window 37.24, fit 9 renders 28.84, sharp 17.70, mask 0.84
+view 27: centre offset (-0.13, -0.05) px, extent  22.1 px | fit window 38.53, fit 9 renders 29.96, sharp 18.31, mask 0.84
+view 28: centre offset (-0.28, -0.26) px, extent  24.7 px | fit window 36.36, fit 9 renders 29.01, sharp 18.73, mask 0.84
+ALL VIEWS centre offset mean (-0.05, -0.17) px, std (0.41, 0.32) px
+[ITER 4000] Evaluating Test: L1   0.0446 PSNR  22.84  
+[ITER 8000] Evaluating Test: L1   0.0381 PSNR  23.97  
+[ITER 12000] Evaluating Test: L1   0.0374 PSNR  24.09  

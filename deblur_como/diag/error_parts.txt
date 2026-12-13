@@ -1,0 +1,24 @@
+blurfactory_cd view 000: raw 25.61 | + shift (+0.00, +0.00) 25.61 | + colour 25.77 (gains R,G,B 1.045, 1.038, 1.036)
+blurfactory_cd view 001: raw 25.84 | + shift (+0.00, +0.00) 25.84 | + colour 25.98 (gains R,G,B 1.043, 1.036, 1.035)
+blurfactory_cd view 002: raw 26.96 | + shift (+0.00, +0.00) 26.96 | + colour 27.07 (gains R,G,B 1.028, 1.021, 1.019)
+blurfactory_cd view 003: raw 26.41 | + shift (+0.00, +0.00) 26.41 | + colour 26.53 (gains R,G,B 1.032, 1.026, 1.023)
+blurfactory_cd view 004: raw 25.63 | + shift (+0.00, +0.00) 25.63 | + colour 25.82 (gains R,G,B 1.043, 1.041, 1.039)
+blurfactory_cd MEAN: raw 26.09 | + shift 26.09 | + shift+colour 26.23
+blurfactory_cd view 000: raw 29.09 | + shift (+0.00, +0.00) 29.09 | + colour 29.12 (gains R,G,B 1.012, 1.012, 1.012)
+blurfactory_cd view 001: raw 29.63 | + shift (+0.00, +0.00) 29.63 | + colour 29.66 (gains R,G,B 1.010, 1.011, 1.013)
+blurfactory_cd view 002: raw 31.11 | + shift (+0.00, +0.00) 31.11 | + colour 31.15 (gains R,G,B 1.008, 1.009, 1.011)
+blurfactory_cd view 003: raw 30.80 | + shift (+0.00, +0.00) 30.80 | + colour 30.86 (gains R,G,B 1.012, 1.015, 1.015)
+blurfactory_cd view 004: raw 28.50 | + shift (+0.00, +0.00) 28.50 | + colour 28.57 (gains R,G,B 1.017, 1.019, 1.019)
+blurfactory_cd MEAN: raw 29.83 | + shift 29.83 | + shift+colour 29.87
+blurfactory_tw4_cd view 000: raw 22.98 | + shift (+0.00, +0.25) 23.13 | + colour 23.43 (gains R,G,B 1.067, 1.069, 1.066)
+blurfactory_tw4_cd view 001: raw 22.89 | + shift (+0.25, +0.50) 23.07 | + colour 23.33 (gains R,G,B 1.066, 1.066, 1.063)
+blurfactory_tw4_cd view 002: raw 23.60 | + shift (+0.00, +0.50) 23.90 | + colour 24.17 (gains R,G,B 1.056, 1.058, 1.054)
+blurfactory_tw4_cd view 003: raw 23.09 | + shift (+0.25, +0.50) 23.52 | + colour 23.82 (gains R,G,B 1.062, 1.066, 1.061)
+blurfactory_tw4_cd view 004: raw 21.89 | + shift (+0.25, +0.75) 22.25 | + colour 22.53 (gains R,G,B 1.064, 1.066, 1.062)
+blurfactory_tw4_cd MEAN: raw 22.89 | + shift 23.17 | + shift+colour 23.46
+blurfactory_tw4_cd view 000: raw 24.69 | + shift (+0.00, +0.50) 25.78 | + colour 25.99 (gains R,G,B 1.040, 1.042, 1.040)
+blurfactory_tw4_cd view 001: raw 24.47 | + shift (+0.25, +0.50) 25.77 | + colour 25.96 (gains R,G,B 1.041, 1.042, 1.040)
+blurfactory_tw4_cd view 002: raw 24.75 | + shift (+0.25, +0.75) 26.92 | + colour 27.17 (gains R,G,B 1.037, 1.041, 1.040)
+blurfactory_tw4_cd view 003: raw 23.98 | + shift (+0.25, +0.75) 26.67 | + colour 26.89 (gains R,G,B 1.034, 1.041, 1.039)
+blurfactory_tw4_cd view 004: raw 22.96 | + shift (+0.25, +0.75) 24.79 | + colour 25.02 (gains R,G,B 1.041, 1.044, 1.043)
+blurfactory_tw4_cd MEAN: raw 24.17 | + shift 25.98 | + shift+colour 26.21
