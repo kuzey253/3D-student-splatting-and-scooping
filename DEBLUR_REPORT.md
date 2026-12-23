@@ -30,7 +30,7 @@ Paths in the copied files were rewritten: `<ws>` is the workspace directory that
 2. Environment: Python 3.10, torch 2.8.0+cu128, `scikit-image==0.19.0` (a newer version crashes the evaluation at iteration 4000), matplotlib.
 3. Copy `overlay/` over the checkout.
 4. Only for the window variant: copy `submodules/diff-gaussian-rasterization-pose-backprop` to `submodules/diff-gaussian-rasterization-tw`, apply `patches/rasterizer_tw.patch` inside `submodules/`, and `pip install` it. It installs as a separate package `diff_gaussian_rasterization_tw`; the original rasterizer stays in use for plain renders.
-5. Data: CoMoGaussian's own release (their Google Drive link), folder `synthetic_camera_motion_blur/<scene>/images_1`. **Use their copy.** See section 2.
+5. Data: CoMoGaussian's own release (their Google Drive link), folder `synthetic_camera_motion_blur/<scene>/images_1`. **Use their copy.** See section 2. Their poses for the five scenes are in `deblur_poses/` (with checksums); the images are the same in both releases, so replacing `sparse/` is enough.
 
 All our training variants are thin wrappers that import CoMoGaussian's `train.py`, replace a few functions and call its main loop (`train_orig_keep_kernel.py` is the base wrapper; it also saves the trajectory network next to each checkpoint as `como_kernel.pth`). In-training test numbers are written to `<run>/model/psnr.txt`, not to `train.log`.
 
