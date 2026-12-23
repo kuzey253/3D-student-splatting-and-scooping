@@ -1,0 +1,10 @@
+specular drums_full probe exit=0
+specular drums train exit=0
+specular drums_C probe exit=0
+specular materials_full probe exit=0
+specular materials train exit=0
+specular materials_C probe exit=0
+specular lego_full probe exit=1
+specular lego train exit=0
+specular lego_C probe exit=0
+SPECULAR_DONE

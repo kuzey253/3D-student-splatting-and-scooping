@@ -1,0 +1,13 @@
+{
+ "cap_max": 300000,
+ "nu_degree": 10000,
+ "C_burnin": 500000.0,
+ "C": 120.0,
+ "burnin_iterations": 7000,
+ "iterations": 30000,
+ "white_background": true,
+ "degree_lr": 0,
+ "small_scale_prob": 0.6,
+ "small_scale_window": 4,
+ "small_scale_max": 8
+}

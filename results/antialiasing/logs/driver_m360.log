@@ -1,0 +1,30 @@
+m360 train bonsai exit=0 minutes=35 test PSNR (training scale, in-training) 33.48583912205052 [15/12 10:23:52] 10:24
+m360 train counter exit=0 minutes=42 test PSNR (training scale, in-training) 29.895187695821125 [15/12 11:06:00] 11:06
+m360 train kitchen exit=0 minutes=47 test PSNR (training scale, in-training) 32.493314906529015 [15/12 11:53:35] 11:53
+m360 train room exit=0 minutes=41 test PSNR (training scale, in-training) 32.52588213407076 [15/12 12:35:13] 12:35
+m360 train garden exit=0 minutes=48 test PSNR (training scale, in-training) 27.99529965718587 [15/12 13:23:24] 13:23
+m360 train bicycle exit=0 minutes=31 test PSNR (training scale, in-training) 25.613523178100586 [15/12 13:54:49] 13:55
+m360 train stump exit=0 minutes=18 test PSNR (training scale, in-training) 27.18622577190399 [15/12 14:13:16] 14:13
+m360 train flowers exit=0 minutes=32 test PSNR (training scale, in-training) 21.70528654618697 [15/12 14:45:39] 14:45
+m360 train treehill exit=0 minutes=22 test PSNR (training scale, in-training) 22.8376374774509 [15/12 15:08:33] 15:08
+M360_TRAIN_DONE 15:08
+m360 eval bonsai skipped: result exists
+m360 eval counter exit=0 15:09
+m360 eval kitchen exit=0 15:10
+m360 eval room exit=0 15:11
+m360 eval garden exit=0 15:12
+m360 eval bicycle exit=0 15:12
+m360 eval stump exit=0 15:13
+m360 eval flowers exit=0 15:14
+m360 eval treehill exit=0 15:14
+M360_SSS_EVAL_DONE 15:14
+m360 gb bonsai train exit=0 minutes=19 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 31.1736 31.5958 32.3536 32.9703  15:34
+m360 gb counter train exit=0 minutes=19 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 28.2440 28.6700 29.2963 30.1465  15:54
+m360 gb kitchen train exit=0 minutes=21 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 29.6976 30.2559 31.1234 31.6897  16:15
+m360 gb room train exit=0 minutes=22 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 30.9252 31.5402 32.2704 32.8072  16:38
+m360 gb garden train exit=0 minutes=20 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 27.0806 28.8045 30.2949 30.8749  16:59
+m360 gb bicycle train exit=0 minutes=22 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 25.1975 26.7859 28.4389 29.3257  17:23
+m360 gb stump train exit=0 minutes=19 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 26.3033 27.2657 28.8391 30.5237  17:42
+m360 gb flowers train exit=0 minutes=15 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 21.8472 23.4582 25.6574 27.7841  17:59
+m360 gb treehill train exit=0 minutes=16 render exit=0 PSNR 1, 1/2, 1/4, 1/8: 22.9729 24.2110 25.8303 27.4025  18:16
+M360_FOLLOWUP_DONE 18:16

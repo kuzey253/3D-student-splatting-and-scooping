@@ -1,0 +1,13 @@
+{
+ "resolution": 1,
+ "cap_max": 3000000,
+ "nu_degree": 10000,
+ "C_burnin": 500000000.0,
+ "C": 120.0,
+ "burnin_iterations": 15000,
+ "iterations": 20000,
+ "images": "images_box",
+ "degree_lr": 0,
+ "small_scale_prob": 0.5,
+ "small_scale_window": 4
+}

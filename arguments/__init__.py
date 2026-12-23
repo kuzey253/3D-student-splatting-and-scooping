@@ -117,6 +117,10 @@ class OptimizationParams(ParamGroup):
         # Mip-SSS M5, both need --mip_filter_3d; off by default
         self.mip_relocate_effective = False  # recycle/relocate on the 3D-filtered opacity (README M5.1)
         self.mip_reg_filtered = False  # scale regularizer on the 3D-filtered scales (README M5.2)
+        # Mip-SSS small-scale training iterations (utils/small_scale_train.py); off by default
+        self.small_scale_prob = 0.0  # probability that an iteration renders at 1/2, 1/4 or 1/8 of the size
+        self.small_scale_window = 4  # in-pixel windows of those iterations
+        self.small_scale_max = 8  # largest downsampling factor used
 
         super().__init__(parser, "Optimization Parameters")
 

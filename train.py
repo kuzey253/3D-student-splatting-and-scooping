@@ -36,6 +36,7 @@ from PIL import Image
 import torchvision.transforms.functional as tf
 
 from utils.general_utils import get_expon_lr_func
+from utils.small_scale_train import maybe_small_scale
 
 
 def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from):
@@ -122,7 +123,12 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
 
         bg = torch.rand((3), device="cuda") if opt.random_background else background
 
-        render_pkg = render(viewpoint_cam, primitives, pipe, bg)
+        # Mip-SSS: optionally replace this iteration by a small-scale one (off by default)
+        iteration_pipe = pipe
+        if opt.small_scale_prob > 0:
+            viewpoint_cam, iteration_pipe = maybe_small_scale(viewpoint_cam, pipe, opt, opt.small_scale_max)
+
+        render_pkg = render(viewpoint_cam, primitives, iteration_pipe, bg)
         image = render_pkg["render"]
 
         # Loss
